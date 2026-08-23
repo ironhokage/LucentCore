@@ -17,7 +17,7 @@ namespace Diligent
         windowMaker();
         virtual ~windowMaker();
 
-        IEngineFactory* GetEngineFactory() { return m_pDevice->GetEngineFactory(); }
+        [[nodiscard]] IEngineFactory* GetEngineFactory() const { return m_pDevice->GetEngineFactory(); }
         IRenderDevice*  GetDevice() { return m_pDevice; }
         IDeviceContext* GetContext() { return m_pImmediateContext; }
         ISwapChain*     GetSwapChain() { return m_pSwapChain; }
@@ -80,6 +80,8 @@ namespace Diligent
 
         TClock::time_point m_LastUpdate = {};
     };
+
+    windowMaker* MainWindowApp();
 }
 
 

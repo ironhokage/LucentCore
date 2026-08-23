@@ -99,11 +99,6 @@ namespace Diligent
         return true;
     }
 
-    void windowMaker::QuitApplication() {
-        VERIFY_EXPR(m_Window != nullptr);
-        glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
-    }
-
     bool windowMaker::InitWindow(RENDER_DEVICE_TYPE DevType)
     {
 
@@ -182,6 +177,38 @@ namespace Diligent
         return true;
     }
 
+
+    // Callbacks
+
+    void windowMaker::GLFW_ResizeCallback(GLFWwindow *wnd, int w, int h) {
+        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
+        if (pSelf->m_pSwapChain != nullptr)
+            pSelf->m_pSwapChain->Resize(static_cast<Uint32>(w), static_cast<Uint32>(h));
+    }
+
+    void windowMaker::GLFW_KeyCallback(GLFWwindow *wnd, int key, int, int state, int) {
+        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
+        pSelf->OnKeyEvent(static_cast<Key>(key), static_cast<KeyState>(state));
+    }
+
+    void windowMaker::GLFW_MouseButtonCallback(GLFWwindow *wnd, int button, int state, int) {
+        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
+        pSelf->OnKeyEvent(static_cast<Key>(button), static_cast<KeyState>(state));
+    }
+
+    void windowMaker::GLFW_CursorPosCallback(GLFWwindow *wnd, double xPos, double yPos) {
+
+        float xScale = 1;
+        float yScale = 1;
+
+        glfwGetWindowContentScale(wnd, &xScale, &yScale);
+        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
+        pSelf->MouseEvent(glm::vec2(static_cast<float>(xPos * xScale), static_cast<float>(yPos * yScale)));
+    }
+
+    void windowMaker::GLFW_MouseWheelCallback(GLFWwindow *wnd, double dx, double dy) {
+    }
+
     void windowMaker::Loop() {
 
         m_LastUpdate = TClock::now();
@@ -201,11 +228,9 @@ namespace Diligent
 
                 switch (KeyIter->state)
                 {
-                    // clang-format off
                     case KeyState::Release: KeyIter = m_ActiveKeys.erase(KeyIter); break;
-                    case KeyState::Press:   KeyIter->state = KeyState::Repeat;     break;
-                    case KeyState::Repeat:  ++KeyIter;                             break;
-                        // clang-format on
+                    case KeyState::Press:   KeyIter->state = KeyState::Repeat;        break;
+                    case KeyState::Repeat:  ++KeyIter;                                break;
                     default:
                         break;
                 }
@@ -241,38 +266,118 @@ namespace Diligent
         m_ActiveKeys.push_back({key, state});
     }
 
-    bool windowMaker::ProcessCommandLine(int argc, const char * const *argv, RENDER_DEVICE_TYPE &DevType) {
+    void windowMaker::QuitApplication() {
+        VERIFY_EXPR(m_Window != nullptr);
+        glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
     }
 
-    // Callbacks
+    bool windowMaker::ProcessCommandLine(int argc, const char * const *argv, RENDER_DEVICE_TYPE &DevType)
+    {
+#if PLATFORM_LINUX || PLATFORM_MACOS
+#define _stricmp strcasecmp
+#endif
 
-    void windowMaker::GLFW_ResizeCallback(GLFWwindow *wnd, int w, int h) {
-        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
-        if (pSelf->m_pSwapChain != nullptr)
-            pSelf->m_pSwapChain->Resize(static_cast<Uint32>(w), static_cast<Uint32>(h));
+        int arg = 0;
+        while (arg < argc && strcmp(argv[arg], "--mode") != 0 && strcmp(argv[arg], "-m") != 0)
+        {
+            if (arg + 1 < argc)
+            {
+                const char* mode = argv[arg + 1];
+                if (_stricmp(mode, "D3D12") == 0)
+                {
+#if D3D12_SUPPORTED
+                    DevType = RENDER_DEVICE_TYPE_D3D12;
+#else
+                    std::cerr << "DirectX12 is not supported. Please select another device type";
+                    return false;
+#endif
+                }
+                else if (_stricmp(mode, "VK") == 0)
+                {
+#if VULKAN_SUPPORTED
+                    DevType = RENDER_DEVICE_TYPE_VULKAN;
+#else
+                    std::cerr << "Vulkan is not supported. Please select another device type";
+                    return false;
+#endif
+                }
+                else if (_stricmp(mode, "MTL") == 0)
+                {
+#if METAL_SUPPORTED
+                    DevType = RENDER_DEVICE_TYPE_METAL;
+#else
+                    std::cerr << "Metal is not supported. Please select another device type";
+                    return false;
+#endif
+                }
+                else
+                {
+                    std::cerr << "Unknown device type. Only the following types are supported: D3D12, VK, MTL";
+                    return false;
+                }
+            }
+            else
+            {
+#if METAL_SUPPORTED
+                DevType = RENDER_DEVICE_TYPE_METAL;
+#elif VULKAN_SUPPORTED
+                DevType = RENDER_DEVICE_TYPE_VULKAN;
+#elif D3D12_SUPPORTED
+                DevType = RENDER_DEVICE_TYPE_D3D12;
+#endif
+            }
+        }
+        return true;
     }
 
-    void windowMaker::GLFW_KeyCallback(GLFWwindow *wnd, int key, int, int state, int) {
-        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
-        pSelf->OnKeyEvent(static_cast<Key>(key), static_cast<KeyState>(state));
+    int GLFWMainWindow(int argc, const char * const *argv)
+    {
+        // In here we use unique ptr so we have only one window open? like a singular unique reference to the windowmaker class
+        std::unique_ptr<windowMaker> winMain{MainWindowApp()};
+
+        // We first set it as "UNDEFINED" so its default type is api agnostic,
+        // we then select the api we use and the platform supports,
+        // and then set DevType as a specific render device type(Vulkan, DX12, etc)
+        RENDER_DEVICE_TYPE DevType = RENDER_DEVICE_TYPE_UNDEFINED;
+
+        if (!winMain->ProcessCommandLine(argc, argv, DevType))
+            return -1;
+
+        String Title("Lucent Core");
+        switch (DevType)
+        {
+            case RENDER_DEVICE_TYPE_D3D12:  Title.append(" (D3D12");    break;
+            case RENDER_DEVICE_TYPE_VULKAN: Title.append(" (Vulkan)");  break;
+            case RENDER_DEVICE_TYPE_METAL:  Title.append(" (Metal)");   break;
+            default:
+                UNEXPECTED("Unexpected device type");
+        }
+        Title.append(", API ");
+        Title.append(std::to_string(DILIGENT_API_VERSION));
+        Title.push_back(')');
+
+        int APIHint = GLFW_NO_API;
+#if !PLATFORM_WIN32
+        if (DevType == RENDER_DEVICE_TYPE_GL)
+        {
+            // On platforms other than Windows Diligent Engine
+            // attaches to existing OpenGL context
+            APIHint = GLFW_OPENGL_API;
+        }
+#endif
+
+        if (!winMain->CreateWindow(Title.c_str(), 1024, 768, APIHint))
+            return -1;
+
+        if (!winMain->InitWindow(DevType))
+            return -1;
+
+        if (!winMain->Initialize())
+            return -1;
+
+        winMain->Loop();
+
+        return 0;
+
     }
-
-    void windowMaker::GLFW_MouseButtonCallback(GLFWwindow *wnd, int button, int state, int) {
-        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
-        pSelf->OnKeyEvent(static_cast<Key>(button), static_cast<KeyState>(state));
-    }
-
-    void windowMaker::GLFW_CursorPosCallback(GLFWwindow *wnd, double xPos, double yPos) {
-
-        float xScale = 1;
-        float yScale = 1;
-
-        glfwGetWindowContentScale(wnd, &xScale, &yScale);
-        auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
-        pSelf->MouseEvent(glm::vec2(static_cast<float>(xPos * xScale), static_cast<float>(yPos * yScale)));
-    }
-
-    void windowMaker::GLFW_MouseWheelCallback(GLFWwindow *wnd, double dx, double dy) {
-    }
-
 }
