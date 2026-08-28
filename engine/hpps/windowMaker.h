@@ -47,11 +47,21 @@ namespace LucentCore
         virtual bool Initialize() = 0;
         virtual void Update(float deltaTime) = 0;
         virtual void Draw() = 0;
+
+        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>  m_pDevice;
+        Diligent::RefCntAutoPtr<Diligent::IDeviceContext> m_pImmediateContext;
+        Diligent::RefCntAutoPtr<Diligent::ISwapChain>     m_pSwapChain;
+
+        bool CreateWindow(const char* Title);
+        bool InitWindow(Diligent::RENDER_DEVICE_TYPE DevType);
+
+        int windowWidth  = 1024;
+        int windowHeight = 768;
+
+
     private:
 
-        bool CreateWindow(const char* Title, int Width, int Height, int GlfwApiHint);
-        bool InitWindow(Diligent::RENDER_DEVICE_TYPE DevType);
-        bool ProcessCommandLine(int argc, const char* const* argv, Diligent::RENDER_DEVICE_TYPE& DevType);
+        bool ProcessCommandLine(int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE &DevType);
         void Loop();
         void OnKeyEvent(Key key, KeyState state);
 
@@ -61,11 +71,8 @@ namespace LucentCore
         static void GLFW_CursorPosCallback(GLFWwindow* wnd, double xPos, double yPos);
         static void GLFW_MouseWheelCallback(GLFWwindow* wnd, double dx, double dy);
 
-        friend int GLFWMainWindow(int argc, const char* const* argv);
+        friend int GLFWMainWindow(int argc, const char** argv);
 
-        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>  m_pDevice;
-        Diligent::RefCntAutoPtr<Diligent::IDeviceContext> m_pImmediateContext;
-        Diligent::RefCntAutoPtr<Diligent::ISwapChain>     m_pSwapChain;
         GLFWwindow*                   m_Window = nullptr;
 
         struct ActiveKey

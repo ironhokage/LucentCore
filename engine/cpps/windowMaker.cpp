@@ -71,12 +71,23 @@ namespace LucentCore
         }
     }
 
-    bool windowMaker::CreateWindow(const char *Title, int Width, int Height, int GlfwApiHint)
+    bool windowMaker::CreateWindow(const char *Title)
     {
         if (glfwInit() != GLFW_TRUE) return false;
 
-        glfwWindowHint(GLFW_CLIENT_API, GlfwApiHint);
-        m_Window = glfwCreateWindow(Width, Height, Title, nullptr, nullptr);
+        if (GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor(); primaryMonitor != nullptr)
+        {
+            // Fetch the active video settings (resolution, refresh rate) of that monitor
+            if (const GLFWvidmode* mode = glfwGetVideoMode(primaryMonitor); mode != nullptr)
+            {
+                windowWidth  = mode->width;
+                windowHeight = mode->height;
+            }
+        }
+
+        glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
+        m_Window = glfwCreateWindow(windowWidth, windowHeight, Title, nullptr, nullptr);
+
 
         if(m_Window == nullptr) {
             LOG_ERROR_MESSAGE("FAILED TO INITIALIZE WINDOW");
@@ -135,8 +146,11 @@ namespace LucentCore
 #endif
 
         Diligent::SwapChainDesc SCDesc;
-        SCDesc.Width  = 1024;
-        SCDesc.Height = 768;
+
+        glfwGetWindowSize(m_Window, &windowWidth, &windowHeight);
+
+        SCDesc.Width  = static_cast<Diligent::Uint32>(windowWidth);
+        SCDesc.Height = static_cast<Diligent::Uint32>(windowHeight);
 
         switch (DevType)
         {
@@ -252,11 +266,8 @@ namespace LucentCore
 
             Update(dt);
 
-            int w, h;
-            glfwGetWindowSize(m_Window, &w, &h);
-
             // Skip rendering if window is minimized or too small
-            if (w > 0 && h > 0)
+            if (windowWidth > 0 && windowHeight > 0)
                 Draw();
         }
     }
@@ -281,66 +292,65 @@ namespace LucentCore
         glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
     }
 
-    bool windowMaker::ProcessCommandLine(int argc, const char * const *argv, Diligent::RENDER_DEVICE_TYPE &DevType)
-    {
+bool windowMaker::ProcessCommandLine(int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE &DevType)
+{
 #if PLATFORM_LINUX || PLATFORM_MACOS
-#define _stricmp strcasecmp
+#    define _stricmp strcasecmp
 #endif
 
-        int arg = 0;
-        while (arg < argc && strcmp(argv[arg], "--mode") != 0 && strcmp(argv[arg], "-m") != 0)
+    int arg = 0;
+    while (arg < argc && strcmp(argv[arg], "--mode") != 0 && strcmp(argv[arg], "-m") != 0)
+        ++arg;
+    if (arg + 1 < argc)
+    {
+        const char* mode = argv[arg + 1];
+        if (_stricmp(mode, "VK") == 0)
         {
-            if (arg + 1 < argc)
-            {
-                const char* mode = argv[arg + 1];
-                if (_stricmp(mode, "D3D12") == 0)
-                {
-#if D3D12_SUPPORTED
-                    DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
-#else
-                    std::cerr << "DirectX12 is not supported. Please select another device type";
-                    return false;
-#endif
-                }
-                else if (_stricmp(mode, "VK") == 0)
-                {
 #if VULKAN_SUPPORTED
-                    DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
+            DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 #else
-                    std::cerr << "Vulkan is not supported. Please select another device type";
-                    return false;
+            std::cerr << "Vulkan is not supported. Please select another device type";
+            return false;
 #endif
-                }
-                else if (_stricmp(mode, "MTL") == 0)
-                {
-#if METAL_SUPPORTED
-                    DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
-#else
-                    std::cerr << "Metal is not supported. Please select another device type";
-                    return false;
-#endif
-                }
-                else
-                {
-                    std::cerr << "Unknown device type. Only the following types are supported: D3D12, VK, MTL";
-                    return false;
-                }
-            }
-            else
-            {
-#if METAL_SUPPORTED
-                DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
-#elif VULKAN_SUPPORTED
-                DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
-#elif D3D12_SUPPORTED
-                DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
-#endif
-            }
         }
-        return true;
+        else if (_stricmp(mode, "D3D12") == 0)
+        {
+#if D3D12_SUPPORTED
+            DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
+#else
+            std::cerr << "Direct3D12 is not supported. Please select another device type";
+            return false;
+#endif
+        }
+        else if (_stricmp(mode, "MTL") == 0)
+        {
+#if METAL_SUPPORTED
+            DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
+#else
+            std::cerr << "Metal is not supported. Please select another device type";
+            return false;
+#endif
+        }
+        else
+        {
+            std::cerr << "Unknown device type. Only the following types are supported: D3D11, D3D12, GL, VK";
+            return false;
+        }
     }
+    else
+    {
+#if METAL_SUPPORTED
+        DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
+#elif VULKAN_SUPPORTED
+        DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
+#elif D3D12_SUPPORTED
+        DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
+#endif
+    }
+    return true;
+}
 
-    int GLFWMainWindow(int argc, const char * const *argv)
+    int GLFWMainWindow(int argc, const char** argv)
     {
         // In here we use unique ptr so we have only one window open? like a singular unique reference to the windowmaker class
         std::unique_ptr<windowMaker> winMain{CreateGLFWindow()};
@@ -348,10 +358,10 @@ namespace LucentCore
         // We first set it as "UNDEFINED" so its default type is api agnostic,
         // we then select the api we use and the platform supports,
         // and then set DevType as a specific render device type(Vulkan, DX12, etc)
-        Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
+        Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;
 
-        //if (!winMain->ProcessCommandLine(argc, argv, DevType))
-            //return -1;
+        if (!winMain->ProcessCommandLine(argc, argv, DevType))
+            return -1;
 
         Diligent::String Title("Lucent Core");
         switch (DevType)
@@ -362,21 +372,8 @@ namespace LucentCore
             default:
                 UNEXPECTED("Unexpected device type");
         }
-        Title.append(", API ");
-        Title.append(std::to_string(DILIGENT_API_VERSION));
-        Title.push_back(')');
 
-        int APIHint = GLFW_NO_API;
-#if !PLATFORM_WIN32
-        if (DevType == Diligent::RENDER_DEVICE_TYPE_GL)
-        {
-            // On platforms other than Windows Diligent Engine
-            // attaches to existing OpenGL context
-            APIHint = GLFW_OPENGL_API;
-        }
-#endif
-
-        if (!winMain->CreateWindow(Title.c_str(), 1024, 768, APIHint))
+        if (!winMain->CreateWindow(Title.c_str()))
             return -1;
 
         glfwPollEvents();
