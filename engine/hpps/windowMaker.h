@@ -1,26 +1,27 @@
 #pragma once
 
 #include "GLFW/glfw3.h"
-#include "GLFW/glfw3native.h"
 #include "RefCntAutoPtr.hpp"
 #include "RenderDevice.h"
 #include "DeviceContext.h"
 #include "SwapChain.h"
 #include "glm/glm.hpp"
+#include "RenderStateNotation/interface/RenderStateNotationLoader.h"
 
-namespace Diligent
+namespace LucentCore
 {
     class windowMaker
     {
+
     public:
 
         windowMaker();
         virtual ~windowMaker();
 
-        [[nodiscard]] IEngineFactory* GetEngineFactory() const { return m_pDevice->GetEngineFactory(); }
-        IRenderDevice*  GetDevice() { return m_pDevice; }
-        IDeviceContext* GetContext() { return m_pImmediateContext; }
-        ISwapChain*     GetSwapChain() { return m_pSwapChain; }
+        [[nodiscard]] Diligent::IEngineFactory* GetEngineFactory() const { return m_pDevice->GetEngineFactory(); }
+        Diligent::IRenderDevice*  GetDevice() { return m_pDevice; }
+        Diligent::IDeviceContext* GetContext() { return m_pImmediateContext; }
+        Diligent::ISwapChain*     GetSwapChain() { return m_pSwapChain; }
 
         enum class Key
         {
@@ -49,8 +50,8 @@ namespace Diligent
     private:
 
         bool CreateWindow(const char* Title, int Width, int Height, int GlfwApiHint);
-        bool InitWindow(RENDER_DEVICE_TYPE DevType);
-        bool ProcessCommandLine(int argc, const char* const* argv, RENDER_DEVICE_TYPE& DevType);
+        bool InitWindow(Diligent::RENDER_DEVICE_TYPE DevType);
+        bool ProcessCommandLine(int argc, const char* const* argv, Diligent::RENDER_DEVICE_TYPE& DevType);
         void Loop();
         void OnKeyEvent(Key key, KeyState state);
 
@@ -62,11 +63,10 @@ namespace Diligent
 
         friend int GLFWMainWindow(int argc, const char* const* argv);
 
-        RefCntAutoPtr<IRenderDevice>  m_pDevice;
-        RefCntAutoPtr<IDeviceContext> m_pImmediateContext;
-        RefCntAutoPtr<ISwapChain>     m_pSwapChain;
+        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>  m_pDevice;
+        Diligent::RefCntAutoPtr<Diligent::IDeviceContext> m_pImmediateContext;
+        Diligent::RefCntAutoPtr<Diligent::ISwapChain>     m_pSwapChain;
         GLFWwindow*                   m_Window = nullptr;
-
 
         struct ActiveKey
         {
@@ -81,7 +81,7 @@ namespace Diligent
         TClock::time_point m_LastUpdate = {};
     };
 
-    windowMaker* MainWindowApp();
+    windowMaker* CreateGLFWindow();
 }
 
 

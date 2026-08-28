@@ -1,0 +1,3 @@
+[submodule "thirdparty/DiligentSamples"]
+	path = thirdparty/DiligentSamples
+	url = https://github.com/DiligentGraphics/DiligentSamples.git

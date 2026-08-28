@@ -33,8 +33,6 @@
 #    include "Graphics/GraphicsEngineVulkan/interface/EngineFactoryVk.h"
 #endif
 
-#include "windowMaker.h"
-
 #ifdef GetObject
 #    undef GetObject
 #endif
@@ -46,7 +44,13 @@
 extern void* GetNSWindowView(GLFWwindow* wnd);
 #endif
 
-namespace Diligent
+#include "../hpps/windowMaker.h"
+
+#if PLATFORM_LINUX
+#include <GLFW/glfw3native.h>
+#endif
+
+namespace LucentCore
 {
     windowMaker::windowMaker() = default;
 
@@ -79,6 +83,8 @@ namespace Diligent
             return false;
         }
 
+        glfwShowWindow(m_Window);
+
         // It is used to set the m_Window pointer to point to the user defined window?
         glfwSetWindowUserPointer(m_Window, this);
 
@@ -99,42 +105,46 @@ namespace Diligent
         return true;
     }
 
-    bool windowMaker::InitWindow(RENDER_DEVICE_TYPE DevType)
+    bool windowMaker::InitWindow(Diligent::RENDER_DEVICE_TYPE DevType)
     {
-
-    #if _WIN32
-        #if GLFW_PLATFORM_WIN32
-            Win32NativeWindow win32Window;
-            win32Window{glfwGetWin32Window(m_Window)};
-        #endif
+    #if PLATFORM_WIN32
+        Win32NativeWindow Window{glfwGetWin32Window(m_Window)};
     #endif
 
-    #if METAL_SUPPORTED
-        #if GLFW_PLATFORM_COCOA
-
-        #endif
+    #if PLATFORM_MACOS
+        MacOSNativeWindow Window;
+        if (DevType == RENDER_DEVICE_TYPE_GL)
+            glfwMakeContextCurrent(m_Window);
+        else
+            Window.pNSView = GetNSWindowView(m_Window);
     #endif
 
-    #if GLFW_PLATFORM_X11
-        LinuxNativeWindow linuxWindow;
-        linuxWindow.WindowId = glfwGetX11Window(m_Window);
-        linuxWindow.pDisplay = glfwGetX11Display();
-    #endif
+#if PLATFORM_LINUX
+        Diligent::LinuxNativeWindow linuxWindow;
 
-    #if GLFW_PLATFORM_WAYLAND
-        linuxWindow.pWaylandSurface = glfwGetWaylandWindow(m_Window);
-    #endif
+        int currentPLatform = glfwGetPlatform();
 
+        if (currentPLatform == GLFW_PLATFORM_WAYLAND) {
+            linuxWindow.pWaylandSurface = glfwGetWaylandWindow(m_Window);
+            linuxWindow.pDisplay = glfwGetWaylandDisplay();
+        }
+        else {
+            linuxWindow.WindowId = glfwGetX11Window(m_Window);
+            linuxWindow.pDisplay = glfwGetX11Display();
+        }
+#endif
 
-        SwapChainDesc SCDesc;
+        Diligent::SwapChainDesc SCDesc;
+        SCDesc.Width  = 1024;
+        SCDesc.Height = 768;
 
         switch (DevType)
         {
 #if D3D12_SUPPORTED
-            case RENDER_DEVICE_TYPE_D3D12:
+            case Diligent::RENDER_DEVICE_TYPE_D3D12:
             {
                 // Load the dll and get the factory
-                IEngineFactoryD3D12* pFactoryD3D12 = LoadAndGetEngineFactoryD3D12();
+                Diligent::IEngineFactoryD3D12* pFactoryD3D12 = Diligent::LoadAndGetEngineFactoryD3D12();
 
                 EngineD3D12CreateInfo EngineCI;
                 pFactoryD3D12->CreateDeviceAndContextsD3D12(EngineCI, &m_pDevice, &m_pImmediateContext);
@@ -145,11 +155,11 @@ namespace Diligent
 
 
 #if VULKAN_SUPPORTED
-            case RENDER_DEVICE_TYPE_VULKAN:
+            case Diligent::RENDER_DEVICE_TYPE_VULKAN:
             {
-                IEngineFactoryVk* pFactoryVK = LoadAndGetEngineFactoryVk();
+                Diligent::IEngineFactoryVk* pFactoryVK = Diligent::LoadAndGetEngineFactoryVk();
 
-                EngineVkCreateInfo EngineCI;
+                Diligent::EngineVkCreateInfo EngineCI;
                 pFactoryVK -> CreateDeviceAndContextsVk(EngineCI, &m_pDevice, &m_pImmediateContext);
                 pFactoryVK -> CreateSwapChainVk(m_pDevice, m_pImmediateContext, SCDesc, linuxWindow, &m_pSwapChain);
                 break;
@@ -157,11 +167,11 @@ namespace Diligent
 #endif
 
 #if METAL_SUPPORTED
-            case RENDER_DEVICE_TYPE_METAL:
+            case Diligent::RENDER_DEVICE_TYPE_METAL:
             {
-                auto* pFactoryMTL = GetEngineFactoryMtl();
+                auto* pFactoryMTL = Diligent::GetEngineFactoryMtl();
 
-                EngineMtlCreateInfo EngineCI;
+                Diligent::EngineMtlCreateInfo EngineCI;
                 pFactoryMtl->CreateDeviceAndContextsMtl(EngineCI, &m_pDevice, &m_pImmediateContext);
                 pFactoryMtl->CreateSwapChainMtl(m_pDevice, m_pImmediateContext, SCDesc, Window, &m_pSwapChain);
                 break;
@@ -183,7 +193,7 @@ namespace Diligent
     void windowMaker::GLFW_ResizeCallback(GLFWwindow *wnd, int w, int h) {
         auto* pSelf = static_cast<windowMaker*>(glfwGetWindowUserPointer(wnd));
         if (pSelf->m_pSwapChain != nullptr)
-            pSelf->m_pSwapChain->Resize(static_cast<Uint32>(w), static_cast<Uint32>(h));
+            pSelf->m_pSwapChain->Resize(static_cast<Diligent::Uint32>(w), static_cast<Diligent::Uint32>(h));
     }
 
     void windowMaker::GLFW_KeyCallback(GLFWwindow *wnd, int key, int, int state, int) {
@@ -271,7 +281,7 @@ namespace Diligent
         glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
     }
 
-    bool windowMaker::ProcessCommandLine(int argc, const char * const *argv, RENDER_DEVICE_TYPE &DevType)
+    bool windowMaker::ProcessCommandLine(int argc, const char * const *argv, Diligent::RENDER_DEVICE_TYPE &DevType)
     {
 #if PLATFORM_LINUX || PLATFORM_MACOS
 #define _stricmp strcasecmp
@@ -286,7 +296,7 @@ namespace Diligent
                 if (_stricmp(mode, "D3D12") == 0)
                 {
 #if D3D12_SUPPORTED
-                    DevType = RENDER_DEVICE_TYPE_D3D12;
+                    DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
 #else
                     std::cerr << "DirectX12 is not supported. Please select another device type";
                     return false;
@@ -295,7 +305,7 @@ namespace Diligent
                 else if (_stricmp(mode, "VK") == 0)
                 {
 #if VULKAN_SUPPORTED
-                    DevType = RENDER_DEVICE_TYPE_VULKAN;
+                    DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 #else
                     std::cerr << "Vulkan is not supported. Please select another device type";
                     return false;
@@ -304,7 +314,7 @@ namespace Diligent
                 else if (_stricmp(mode, "MTL") == 0)
                 {
 #if METAL_SUPPORTED
-                    DevType = RENDER_DEVICE_TYPE_METAL;
+                    DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
 #else
                     std::cerr << "Metal is not supported. Please select another device type";
                     return false;
@@ -319,11 +329,11 @@ namespace Diligent
             else
             {
 #if METAL_SUPPORTED
-                DevType = RENDER_DEVICE_TYPE_METAL;
+                DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
 #elif VULKAN_SUPPORTED
-                DevType = RENDER_DEVICE_TYPE_VULKAN;
+                DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 #elif D3D12_SUPPORTED
-                DevType = RENDER_DEVICE_TYPE_D3D12;
+                DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
 #endif
             }
         }
@@ -333,22 +343,22 @@ namespace Diligent
     int GLFWMainWindow(int argc, const char * const *argv)
     {
         // In here we use unique ptr so we have only one window open? like a singular unique reference to the windowmaker class
-        std::unique_ptr<windowMaker> winMain{MainWindowApp()};
+        std::unique_ptr<windowMaker> winMain{CreateGLFWindow()};
 
         // We first set it as "UNDEFINED" so its default type is api agnostic,
         // we then select the api we use and the platform supports,
         // and then set DevType as a specific render device type(Vulkan, DX12, etc)
-        RENDER_DEVICE_TYPE DevType = RENDER_DEVICE_TYPE_UNDEFINED;
+        Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 
-        if (!winMain->ProcessCommandLine(argc, argv, DevType))
-            return -1;
+        //if (!winMain->ProcessCommandLine(argc, argv, DevType))
+            //return -1;
 
-        String Title("Lucent Core");
+        Diligent::String Title("Lucent Core");
         switch (DevType)
         {
-            case RENDER_DEVICE_TYPE_D3D12:  Title.append(" (D3D12");    break;
-            case RENDER_DEVICE_TYPE_VULKAN: Title.append(" (Vulkan)");  break;
-            case RENDER_DEVICE_TYPE_METAL:  Title.append(" (Metal)");   break;
+            case Diligent::RENDER_DEVICE_TYPE_D3D12:  Title.append(" (D3D12");    break;
+            case Diligent::RENDER_DEVICE_TYPE_VULKAN: Title.append(" (Vulkan)");  break;
+            case Diligent::RENDER_DEVICE_TYPE_METAL:  Title.append(" (Metal)");   break;
             default:
                 UNEXPECTED("Unexpected device type");
         }
@@ -358,7 +368,7 @@ namespace Diligent
 
         int APIHint = GLFW_NO_API;
 #if !PLATFORM_WIN32
-        if (DevType == RENDER_DEVICE_TYPE_GL)
+        if (DevType == Diligent::RENDER_DEVICE_TYPE_GL)
         {
             // On platforms other than Windows Diligent Engine
             // attaches to existing OpenGL context
@@ -368,6 +378,8 @@ namespace Diligent
 
         if (!winMain->CreateWindow(Title.c_str(), 1024, 768, APIHint))
             return -1;
+
+        glfwPollEvents();
 
         if (!winMain->InitWindow(DevType))
             return -1;
@@ -380,4 +392,9 @@ namespace Diligent
         return 0;
 
     }
+}
+
+int main(int argc, const char** argv)
+{
+    return LucentCore::GLFWMainWindow(argc, argv);
 }
