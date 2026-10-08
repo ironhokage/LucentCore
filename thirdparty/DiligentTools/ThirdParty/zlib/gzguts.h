@@ -31,6 +31,14 @@
 
 #include <stdio.h>
 #include "zlib.h"
+
+/* Modern compilers don't define STDC. Force it so this old zlib
+ * includes the real standard headers instead of falling back to
+ * pre-C89 hand-rolled prototypes (which conflict with <stdlib.h>). */
+#ifndef STDC
+#  define STDC 1
+#endif
+
 #ifdef STDC
 #  include <string.h>
 #  include <stdlib.h>

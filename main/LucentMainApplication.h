@@ -12,11 +12,11 @@ namespace LucentCore {
     public:
 
         LucentMainApplication() = default;
-        virtual ~LucentMainApplication();
+        ~LucentMainApplication() override;
 
-        void KeyEvent(Key key, KeyState state) override;
+        void KeyEvent(Input::Key key, Input::KeyState state);
 
-        void MouseEvent(glm::vec2 pos) override;
+        void MouseEvent(glm::vec2 pos);
 
         bool Initialize() override;
 

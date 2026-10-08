@@ -13,12 +13,10 @@ namespace LucentCore
     LucentMainApplication::~LucentMainApplication() {
     }
 
-    void LucentMainApplication::KeyEvent(Key key, KeyState state) {
+    void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state){
     }
-
     void LucentMainApplication::MouseEvent(glm::vec2 pos) {
     }
-
     bool LucentMainApplication::Initialize() {
         try
         {

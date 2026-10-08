@@ -1548,7 +1548,7 @@ ZEXTERN z_size_t ZEXPORT gzfwrite(voidpc buf, z_size_t size,
 #if defined(STDC) || defined(Z_HAVE_STDARG_H)
 ZEXTERN int ZEXPORTVA gzprintf(gzFile file, const char *format, ...);
 #else
-ZEXTERN int ZEXPORTVA gzprintf();
+ZEXTERN int ZEXPORTVA gzprintf(gzFile file, const char *format, ...);
 #endif
 /*
      Convert, format, compress, and write the arguments (...) to file under
