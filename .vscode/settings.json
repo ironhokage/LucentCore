@@ -1,0 +1,22 @@
+{
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build",
+        "--background-index",
+        "--header-insertion=never"
+    ],
+    "cmake.configureArgs": [
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DCMAKE_BUILD_TYPE=Debug"
+    ],
+    "files.watcherExclude": {
+        "**/build/**": true,
+        "**/cmake-build-*/**": true,
+        "**/thirdparty/**": true
+    },
+    "search.exclude": {
+        "**/build/**": true,
+        "**/cmake-build-*/**": true,
+        "**/thirdparty/**": true,
+        "**/thirdparty/DiligentCore/ThirdParty/SPIRV-Tools/utils/vscode": true
+    }
+}

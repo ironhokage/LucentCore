@@ -4,12 +4,36 @@
 
 #pragma once
 
+#include "GLFW/glfw3.h"
+#include "RefCntAutoPtr.hpp"
+#include "RenderDevice.h"
+#include "DeviceContext.h"
+#include "SwapChain.h"
+#include "NativeWindow.h"
 
 namespace LucentCore
 {
     class GraphicsDevice
     {
+public:
 
+        GraphicsDevice();
+        virtual ~GraphicsDevice();
+
+        bool InitRenderDevice(Diligent::RENDER_DEVICE_TYPE DevType, Diligent::NativeWindow& Window, Diligent::SwapChainDesc& SCDesc);
+        void Render();
+
+        static void OnResize(GLFWwindow* wnd, int w, int h);
+
+        [[nodiscard]] Diligent::IEngineFactory* GetEngineFactory() const { return m_pDevice->GetEngineFactory(); }
+        Diligent::IRenderDevice*  GetDevice() { return m_pDevice; }
+        Diligent::IDeviceContext* GetContext() { return m_pImmediateContext; }
+        Diligent::ISwapChain*     GetSwapChain() { return m_pSwapChain; }
+
+private:
+        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>  m_pDevice;
+        Diligent::RefCntAutoPtr<Diligent::IDeviceContext> m_pImmediateContext;
+        Diligent::RefCntAutoPtr<Diligent::ISwapChain>     m_pSwapChain;
     };
 }
 

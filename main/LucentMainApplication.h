@@ -3,11 +3,12 @@
 //
 
 #pragma once
-#include "windowMaker.h"
+#include "Window.h"
+#include <chrono>
 
 namespace LucentCore {
 
-    class LucentMainApplication final : public windowMaker
+    class LucentMainApplication final : public Window
     {
     public:
 
@@ -20,9 +21,10 @@ namespace LucentCore {
 
         bool Initialize() override;
 
-        void Update(float deltaTime) override;
+        using TClock   = std::chrono::high_resolution_clock;
+        using TSeconds = std::chrono::duration<float>;
 
-        void Draw() override;
+        TClock::time_point m_LastUpdate = {};
     };
 
 } // LucentCore

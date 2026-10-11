@@ -2,7 +2,15 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentSamples" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/thirdparty/glfw" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/cmake-build-debug-lumosengine/_deps/abseil-cpp-src" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/SPIRV-Cross" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/SPIRV-Headers" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/SPIRV-Tools" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/Vulkan-Headers" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/glslang" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/googletest" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/volk" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/thirdparty/DiligentCore/ThirdParty/xxHash" vcs="Git" />
   </component>
 </project>

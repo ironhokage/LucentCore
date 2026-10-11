@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 4.2)
 project(LucentCore)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(OpenGL_GL_PREFERENCE "GLVND")
 cmake_policy(SET CMP0072 NEW)
 
@@ -29,8 +31,8 @@ add_executable(LucentCore
         engine/input/Input.h
         engine/graphics/GraphicsDevice.cpp
         engine/graphics/GraphicsDevice.h
-        engine/window/windowMaker.cpp
-        engine/window/windowMaker.h)
+        engine/window/Window.cpp
+        engine/window/Window.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
