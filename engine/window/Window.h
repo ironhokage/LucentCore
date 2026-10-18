@@ -1,10 +1,10 @@
 #pragma once
 
-#include "GLFW/glfw3.h"
-#include "DebugUtilities.hpp"
-#include <memory>
 #include "CommandLine.h"
+#include "NativeWindow.h"
 #include "Input.h"
+#include "GraphicsDevice.h"
+#include "GLFW/glfw3.h"
 
 namespace LucentCore
 {
@@ -12,10 +12,18 @@ namespace LucentCore
     {
     public:
 
-        Input input;
-
         Window();
         virtual ~Window();
+
+        Input input;
+        Diligent::SwapChainDesc SCDesc;
+        Diligent::NativeWindow  NativeWindow;
+
+        GraphicsDevice          graphics;
+        CommandLine             commandLine;
+
+        Diligent::RENDER_DEVICE_TYPE DevType =
+        Diligent::RENDER_DEVICE_TYPE_UNDEFINED;   
 
         virtual bool Initialize() = 0;
         bool CreateWindow(const char* Title);
@@ -26,7 +34,9 @@ namespace LucentCore
         static void OnMouseButton(GLFWwindow* wnd, int button, int state, int);
         static void OnCursorPos(GLFWwindow* wnd, double xPos, double yPos);
         static void OnMouseWheel(GLFWwindow* wnd, double dx, double dy);
-
+        static void OnFramebufferSizeCallback(GLFWwindow* wnd, int w, int h);
+        void Run();
+        
         int windowWidth  = 1024;
         int windowHeight = 768;
 
@@ -34,7 +44,6 @@ namespace LucentCore
 
         friend int GLFWMainWindow(int argc, const char** argv);
         GLFWwindow* m_Window = nullptr;
-        void Run();
     };
 
     Window* CreateGLFWindow();

@@ -46,11 +46,18 @@ namespace LucentCore
 
     Window::~Window()
     {
+        graphics.Shutdown();
 
         if (m_Window) {
             glfwDestroyWindow(m_Window);
             glfwTerminate();
         }
+    }
+    
+    void Window::QuitApplication() const
+    {
+        VERIFY_EXPR(m_Window != nullptr);
+        glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
     }
 
     bool Window::CreateWindow(const char *Title)
@@ -86,30 +93,29 @@ namespace LucentCore
         // the main purpose of a callback is to call this method
         // for example when the window is resized we call glfwSetFramebufferSizeCallback.
         // There can be certain condition but it isn't required to have conditions for a callback to work
-        //glfwSetFramebufferSizeCallback(m_Window, &GLFW_ResizeCallback);
-        glfwSetKeyCallback(m_Window, &OnKey);
-        glfwSetMouseButtonCallback(m_Window, &OnMouseButton);
-        glfwSetCursorPosCallback(m_Window, &OnCursorPos);
-        glfwSetScrollCallback(m_Window, &OnMouseWheel);
+
+        glfwSetFramebufferSizeCallback(m_Window, &Window::OnFramebufferSizeCallback);
+        glfwSetKeyCallback(m_Window, &Window::OnKey);
+        glfwSetMouseButtonCallback(m_Window, &Window::OnMouseButton);
+        glfwSetCursorPosCallback(m_Window, &Window::OnCursorPos);
+        glfwSetScrollCallback(m_Window, &Window::OnMouseWheel);
 
         // In here we are setting the minimum width and height of the m_Window, we don't have a max to these dimensions
         glfwSetWindowSizeLimits(m_Window, 320, 240, GLFW_DONT_CARE, GLFW_DONT_CARE);
 
         return true;
     }
-
-
-    static void OnKey(GLFWwindow* wnd, int key, int, int state, int){
+    void Window::OnKey(GLFWwindow* wnd, int key, int, int state, int){
         auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
         pSelf -> input.OnKeyEvent(static_cast<Input::Key>(key), static_cast<Input::KeyState>(state));
     };
 
-    static void OnMouseButton(GLFWwindow* wnd, int button, int state, int){
+    void Window::OnMouseButton(GLFWwindow* wnd, int button, int state, int){
         auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
         pSelf -> input.OnKeyEvent(static_cast<Input::Key>(button), static_cast<Input::KeyState>(state));
     };
 
-    static void OnCursorPos(GLFWwindow* wnd, double xPos, double yPos){
+    void Window::OnCursorPos(GLFWwindow* wnd, double xPos, double yPos){
         float xScale = 1;
         float yScale = 1;
 
@@ -118,21 +124,27 @@ namespace LucentCore
         pSelf -> input.OnMouseEvent(glm::vec2(static_cast<float>(xPos * xScale), static_cast<float>(yPos * yScale)));
     };
 
-    static void OnMouseWheel(GLFWwindow* wnd, double dx, double dy){
+    void Window::OnFramebufferSizeCallback(GLFWwindow *wnd, int w, int h) {
+        auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
+        if (!pSelf) return;
 
+        pSelf->windowWidth = w;
+        pSelf->windowHeight = h;
+        
+        // Safely guard against early window setup resizing events before InitRenderDevice executes
+        if (pSelf->graphics.GetSwapChain() != nullptr) {
+            pSelf->graphics.OnResize(wnd, w, h);
+        }
     };
 
-    void Window::QuitApplication() const
-    {
-        VERIFY_EXPR(m_Window != nullptr);
-        glfwSetWindowShouldClose(m_Window, GLFW_TRUE);
-    }
+    void Window::OnMouseWheel(GLFWwindow *wnd, double dx, double dy) {}
 
     void Window::SetWindowPlatformSpecificHints() 
     {
 
 #if PLATFORM_WIN32
         Win32NativeWindow Window{glfwGetWin32Window(m_Window)};
+        NativeWindow = Window;
 #endif
 
 #if PLATFORM_MACOS
@@ -140,7 +152,10 @@ namespace LucentCore
         if (DevType == RENDER_DEVICE_TYPE_GL)
             glfwMakeContextCurrent(m_Window);
         else
+        {
             Window.pNSView = GetNSWindowView(m_Window);
+        }
+        NativeWindow = Window;
 #endif
 
 #if PLATFORM_LINUX
@@ -156,10 +171,9 @@ namespace LucentCore
             Window.WindowId = glfwGetX11Window(m_Window);
             Window.pDisplay = glfwGetX11Display();
         }
+
+        NativeWindow = Window;
 #endif
-
-        Diligent::SwapChainDesc SCDesc;
-
         glfwGetWindowSize(m_Window, &windowWidth, &windowHeight);
 
         SCDesc.Width  = static_cast<Diligent::Uint32>(windowWidth);
@@ -168,34 +182,21 @@ namespace LucentCore
 
 
     void Window::Run() {
-        // m_LastUpdate = TClock::now();
-        // The syntax "for(;;)" is used to make a infinite for,
-        // we need a infinite for statement to poll key events,
-        // it works until we close the window
-        for (;;)
+        
+        for(;;)
         {
             if (glfwWindowShouldClose(m_Window))
-                return;
+                break;
 
             glfwPollEvents();
-
+            graphics.Render();
             input.Update();
-
-         //   const auto  time = TClock::now();
-          //  const float dt   = std::chrono::duration_cast<TSeconds>(time - m_LastUpdate).count();
-         //   m_LastUpdate     = time;
-
-          //  Update(dt);
-
-            // Skip rendering if window is minimized or too small
-           // if (windowWidth > 0 && windowHeight > 0)
-                //Draw();
         }
     }
 
     int GLFWMainWindow(int argc, const char** argv)
     {
-        // In here we use unique ptr so we have only one window open? like a singular unique reference to the windowmaker class
+        // In here we use unique ptr so we have only one window open, a singular unique reference to the window class
         std::unique_ptr<Window> winMain{CreateGLFWindow()};
 
         // We first set it as "UNDEFINED" so its default type is api agnostic,
@@ -203,7 +204,7 @@ namespace LucentCore
         // and then set DevType as a specific render device type(Vulkan, DX12, etc)
         Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;
 
-       if (!CommandLine::ProcessCommandLine(argc, argv, DevType))
+        if (!winMain->commandLine.ProcessCommandLine(argc, argv, DevType))
             return -1;
 
         Diligent::String Title("Lucent Core");
@@ -221,8 +222,10 @@ namespace LucentCore
 
         glfwPollEvents();
 
-        //if (!winMain->InitWindow(DevType))
-            //return -1;
+        winMain->SetWindowPlatformSpecificHints();
+
+        if (!winMain->graphics.InitRenderDevice(DevType, winMain->NativeWindow, winMain->SCDesc))
+            return -1;
 
         if (!winMain->Initialize())
             return -1;

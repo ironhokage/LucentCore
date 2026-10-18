@@ -3,8 +3,8 @@
 //
 
 #pragma once
-#include "Window.h"
 #include <chrono>
+#include "Window.h"
 
 namespace LucentCore {
 
@@ -20,6 +20,7 @@ namespace LucentCore {
         void MouseEvent(glm::vec2 pos);
 
         bool Initialize() override;
+        void Update(float deltaTime);
 
         using TClock   = std::chrono::high_resolution_clock;
         using TSeconds = std::chrono::duration<float>;

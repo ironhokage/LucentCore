@@ -2,7 +2,6 @@
 // Created by ababeitudoralexandru on 10/8/26.
 //
 
-
 #if D3D12_SUPPORTED
 #    include "Graphics/GraphicsEngineD3D12/interface/EngineFactoryD3D12.h"
 #endif
@@ -15,8 +14,13 @@
 
 #include "GraphicsDevice.h"
 
-bool LucentCore::GraphicsDevice::InitRenderDevice(
-    Diligent::RENDER_DEVICE_TYPE DevType, Diligent::NativeWindow& Window, Diligent::SwapChainDesc& SCDesc) {
+    LucentCore::GraphicsDevice::GraphicsDevice() = default;
+
+    LucentCore::GraphicsDevice::~GraphicsDevice() {}
+
+    bool LucentCore::GraphicsDevice::InitRenderDevice(
+        Diligent::RENDER_DEVICE_TYPE DevType, Diligent::NativeWindow &Window,
+        Diligent::SwapChainDesc &SCDesc) {
  
         switch (DevType)
         {
@@ -26,9 +30,9 @@ bool LucentCore::GraphicsDevice::InitRenderDevice(
                 // Load the dll and get the factory
                 Diligent::IEngineFactoryD3D12* pFactoryD3D12 = Diligent::LoadAndGetEngineFactoryD3D12();
 
-                EngineD3D12CreateInfo EngineCI;
+                Diligent::EngineD3D12CreateInfo EngineCI;
                 pFactoryD3D12->CreateDeviceAndContextsD3D12(EngineCI, &m_pDevice, &m_pImmediateContext);
-                pFactoryD3D12->CreateSwapChainD3D12(m_pDevice, m_pImmediateContext, SCDesc, FullScreenModeDesc{}, win32Window, &m_pSwapChain);
+                pFactoryD3D12->CreateSwapChainD3D12(m_pDevice, m_pImmediateContext, SCDesc, Diligent::FullScreenModeDesc{}, Window, &m_pSwapChain);
             }
             break;
 #endif
@@ -44,16 +48,17 @@ bool LucentCore::GraphicsDevice::InitRenderDevice(
                 pFactoryVK -> CreateSwapChainVk(m_pDevice, m_pImmediateContext, SCDesc, Window, &m_pSwapChain);
                 break;
             }
+
 #endif
 
 #if METAL_SUPPORTED
             case Diligent::RENDER_DEVICE_TYPE_METAL:
             {
-                auto* pFactoryMTL = Diligent::GetEngineFactoryMtl();
+                Diligent::IEngineFactoryMtl* pFactoryMTL = Diligent::GetEngineFactoryMtl();
 
                 Diligent::EngineMtlCreateInfo EngineCI;
-                pFactoryMtl->CreateDeviceAndContextsMtl(EngineCI, &m_pDevice, &m_pImmediateContext);
-                pFactoryMtl->CreateSwapChainMtl(m_pDevice, m_pImmediateContext, SCDesc, Window, &m_pSwapChain);
+                pFactoryMTL->CreateDeviceAndContextsMtl(EngineCI, &m_pDevice, &m_pImmediateContext);
+                pFactoryMTL->CreateSwapChainMtl(m_pDevice, m_pImmediateContext, SCDesc, Window, &m_pSwapChain);
                 break;
             }
 #endif
@@ -69,9 +74,6 @@ bool LucentCore::GraphicsDevice::InitRenderDevice(
 
     void LucentCore::GraphicsDevice::Render() {
 
-        m_pImmediateContext = GetContext();
-        m_pSwapChain = GetSwapChain();
-
         Diligent::ITextureView* pRTV = m_pSwapChain->GetCurrentBackBufferRTV();
         m_pImmediateContext->SetRenderTargets(1, &pRTV, nullptr, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
@@ -80,4 +82,16 @@ bool LucentCore::GraphicsDevice::InitRenderDevice(
 
         m_pImmediateContext->Flush();
         m_pSwapChain->Present();
-}
+    }
+    void LucentCore::GraphicsDevice::OnResize(GLFWwindow *wnd, int w, int h) {
+      if (m_pSwapChain != nullptr)
+        m_pSwapChain->Resize(static_cast<Diligent::Uint32>(w), static_cast<Diligent::Uint32>(h));
+    }
+    void LucentCore::GraphicsDevice::Shutdown() {
+        if (m_pImmediateContext){
+            m_pImmediateContext->Flush();
+        }
+        m_pSwapChain.Release();
+        m_pImmediateContext.Release();
+        m_pDevice.Release();
+    }

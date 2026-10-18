@@ -13,10 +13,6 @@ namespace LucentCore
     LucentMainApplication::~LucentMainApplication() {
     }
 
-    void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state){
-    }
-    void LucentMainApplication::MouseEvent(glm::vec2 pos) {
-    }
     bool LucentMainApplication::Initialize() {
         try
         {
@@ -25,6 +21,19 @@ namespace LucentCore
         catch (...) {
             return false;
         }
+    }
+    void LucentMainApplication::Update(float deltaTime) {
+
+        m_LastUpdate = TClock::now();
+        
+        const auto  time = TClock::now();
+        const float dt   = std::chrono::duration_cast<TSeconds>(time - m_LastUpdate).count();
+        m_LastUpdate     = time;
+    }
+
+    void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state){
+    }
+    void LucentMainApplication::MouseEvent(glm::vec2 pos) {
     }
 
 } // LucentCore

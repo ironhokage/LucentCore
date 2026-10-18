@@ -29,10 +29,10 @@ add_executable(LucentCore
         engine/commands/CommandLine.h
         engine/input/Input.cpp
         engine/input/Input.h
-        engine/graphics/GraphicsDevice.cpp
-        engine/graphics/GraphicsDevice.h
         engine/window/Window.cpp
-        engine/window/Window.h)
+        engine/window/Window.h
+        engine/graphics/GraphicsDevice.cpp
+        engine/graphics/GraphicsDevice.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
@@ -52,6 +52,7 @@ if(PLATFORM_MACOS)
 endif()
 
 target_include_directories(LucentCore PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/engine/graphics
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/window
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/input
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders
