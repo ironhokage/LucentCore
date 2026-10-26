@@ -3524,7 +3524,7 @@ DILIGENT_BEGIN_INTERFACE(IDeviceContext, IObject)
     /// \note  Resource states for shader access (e.g. Diligent::RESOURCE_STATE_CONSTANT_BUFFER,
     ///        Diligent::RESOURCE_STATE_UNORDERED_ACCESS, Diligent::RESOURCE_STATE_SHADER_RESOURCE)
     ///        may map to different native state depending on what context type is used (see DeviceContextDesc::ContextType).
-    ///        To synchronize write access in compute shader in compute context with a corePixelShader.psh shader read in graphics context, an
+    ///        To synchronize write access in compute shader in compute context with a pixel shader read in graphics context, an
     ///        application should call TransitionResourceStates() in graphics context.
     ///        Using TransitionResourceStates() with NewState = Diligent::RESOURCE_STATE_SHADER_RESOURCE will not invalidate cache in
     ///        graphics shaders and may cause undefined behaviour.

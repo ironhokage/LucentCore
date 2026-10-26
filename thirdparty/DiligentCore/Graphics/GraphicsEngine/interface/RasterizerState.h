@@ -136,19 +136,19 @@ struct RasterizerStateDesc
     /// Default value: False.
     Bool      AntialiasedLineEnable DEFAULT_INITIALIZER(False);
 
-    /// Constant value added to the depth of a given corePixelShader.psh.
+    /// Constant value added to the depth of a given pixel.
 
     /// Default value: 0.
     Int32     DepthBias             DEFAULT_INITIALIZER(0);
 
-    /// Maximum depth bias of a corePixelShader.psh.
+    /// Maximum depth bias of a pixel.
 
     /// \warning Depth bias clamp is not available in OpenGL
     ///
     /// Default value: 0.
     Float32   DepthBiasClamp        DEFAULT_INITIALIZER(0.f);
 
-    /// Scalar that scales the given corePixelShader.psh's slope before adding to the corePixelShader.psh's depth.
+    /// Scalar that scales the given pixel's slope before adding to the pixel's depth.
 
     /// Default value: 0.
     Float32   SlopeScaledDepthBias  DEFAULT_INITIALIZER(0.f);

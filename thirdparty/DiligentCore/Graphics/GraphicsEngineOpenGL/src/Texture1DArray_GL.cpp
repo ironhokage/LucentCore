@@ -152,7 +152,7 @@ void Texture1DArray_GL::UpdateData(GLContextState&          ContextState,
     }
 
     // Transfers to OpenGL memory are called unpack operations
-    // If there is a buffer bound to GL_PIXEL_UNPACK_BUFFER target, then all the corePixelShader.psh transfer
+    // If there is a buffer bound to GL_PIXEL_UNPACK_BUFFER target, then all the pixel transfer
     // operations will be performed from this buffer.
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, UnpackBuffer);
 

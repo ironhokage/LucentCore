@@ -144,7 +144,7 @@ struct ExecuteSuperResolutionAttribs
     /// Motion vectors texture (shader resource view).
     ///
     /// Required for temporal upscaling (SUPER_RESOLUTION_TYPE_TEMPORAL).
-    /// Expected to contain per-corePixelShader.psh 2D motion vectors in corePixelShader.psh space.
+    /// Expected to contain per-pixel 2D motion vectors in pixel space.
     ITextureView* pMotionVectorsSRV     DEFAULT_INITIALIZER(nullptr);
 
     /// Output (upscaled) texture (unordered access view or render target view).
@@ -161,7 +161,7 @@ struct ExecuteSuperResolutionAttribs
 
     /// Reactive mask texture (shader resource view).
     ///
-    /// Optional. Per-corePixelShader.psh mask in [0, 1] range guiding temporal history usage:
+    /// Optional. Per-pixel mask in [0, 1] range guiding temporal history usage:
     ///   0.0 - normal temporal behavior
     ///   1.0 - ignore temporal history (use current frame only)
     /// Useful for alpha-blended objects or areas with inaccurate motion vectors.
@@ -170,7 +170,7 @@ struct ExecuteSuperResolutionAttribs
 
     /// Ignore history mask texture (shader resource view).
     ///
-    /// Optional. Binary per-corePixelShader.psh mask where non-zero values indicate regions
+    /// Optional. Binary per-pixel mask where non-zero values indicate regions
     /// where temporal history should be completely discarded.
     /// Unlike the reactive mask which provides proportional control,
     /// this is a binary decision (discard or keep).
@@ -202,15 +202,15 @@ struct ExecuteSuperResolutionAttribs
     /// Motion vector scale X.
     ///
     /// Multiplier applied to the X component of motion vectors.
-    /// Use this to convert motion vectors from their native space to corePixelShader.psh space.
-    /// Default is 1.0 (motion vectors are already in corePixelShader.psh space).
+    /// Use this to convert motion vectors from their native space to pixel space.
+    /// Default is 1.0 (motion vectors are already in pixel space).
     float MotionVectorScaleX            DEFAULT_INITIALIZER(1.0f);
 
     /// Motion vector scale Y.
     ///
     /// Multiplier applied to the Y component of motion vectors.
-    /// Use this to convert motion vectors from their native space to corePixelShader.psh space.
-    /// Default is 1.0 (motion vectors are already in corePixelShader.psh space).
+    /// Use this to convert motion vectors from their native space to pixel space.
+    /// Default is 1.0 (motion vectors are already in pixel space).
     float MotionVectorScaleY            DEFAULT_INITIALIZER(1.0f);
 
     /// Exposure scale value (scalar).
@@ -281,8 +281,8 @@ DILIGENT_BEGIN_INTERFACE(ISuperResolution, IObject)
     /// Returns the optimal jitter offset for the given frame index.
     
     /// \param [in]  Index   - Frame index. The sequence wraps automatically.
-    /// \param [out] JitterX - Jitter offset X in corePixelShader.psh space, typically in [-0.5, 0.5] range.
-    /// \param [out] JitterY - Jitter offset Y in corePixelShader.psh space, typically in [-0.5, 0.5] range.
+    /// \param [out] JitterX - Jitter offset X in pixel space, typically in [-0.5, 0.5] range.
+    /// \param [out] JitterY - Jitter offset Y in pixel space, typically in [-0.5, 0.5] range.
     ///
     /// For temporal upscaling, the upscaler provides a recommended jitter pattern
     /// (e.g. Halton sequence) that should be applied to the projection matrix each frame.

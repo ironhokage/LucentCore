@@ -164,7 +164,7 @@ void TextureCubeArray_GL::UpdateData(GLContextState&          ContextState,
     }
 
     // Transfers to OpenGL memory are called unpack operations
-    // If there is a buffer bound to GL_PIXEL_UNPACK_BUFFER target, then all the corePixelShader.psh transfer
+    // If there is a buffer bound to GL_PIXEL_UNPACK_BUFFER target, then all the pixel transfer
     // operations will be performed from this buffer.
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, UnpackBuffer);
 
@@ -182,7 +182,7 @@ void TextureCubeArray_GL::UpdateData(GLContextState&          ContextState,
         VERIFY((DstBox.MinX % 4) == 0 && (DstBox.MinY % 4) == 0 &&
                ((DstBox.MaxX % 4) == 0 || DstBox.MaxX == MipWidth) &&
                ((DstBox.MaxY % 4) == 0 || DstBox.MaxY == MipHeight),
-               "Compressed texture update region must be 4 corePixelShader.psh-aligned");
+               "Compressed texture update region must be 4 pixel-aligned");
         // clang-format on
 #ifdef DILIGENT_DEBUG
         {
@@ -226,7 +226,7 @@ void TextureCubeArray_GL::UpdateData(GLContextState&          ContextState,
     {
         const TextureFormatAttribs TexFmtInfo = GetTextureFormatAttribs(m_Desc.Format);
         const Uint32               PixelSize  = Uint32{TexFmtInfo.NumComponents} * Uint32{TexFmtInfo.ComponentSize};
-        VERIFY((SubresData.Stride % PixelSize) == 0, "Data stride is not multiple of corePixelShader.psh size");
+        VERIFY((SubresData.Stride % PixelSize) == 0, "Data stride is not multiple of pixel size");
         glPixelStorei(GL_UNPACK_ROW_LENGTH, StaticCast<GLint>(SubresData.Stride / PixelSize));
 
         // Every OpenGL API call that operates on cubemap array textures takes layer-faces, not array layers.

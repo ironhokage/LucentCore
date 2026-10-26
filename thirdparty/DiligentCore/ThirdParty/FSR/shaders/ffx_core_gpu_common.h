@@ -2741,7 +2741,7 @@ FfxFloat32x3 ffxLinearFromSrgb(FfxFloat32x3 value)
     return ffxZeroOneSelect(ffxZeroOneIsSigned(value - j.xxx), value * j.yyy, pow(value * k.xxx + k.yyy, j.zzz));
 }
 
-/// A remapping of 64x1 to 8x8 imposing rotated 2x2 corePixelShader.psh quads in quad linear.
+/// A remapping of 64x1 to 8x8 imposing rotated 2x2 pixel quads in quad linear.
 /// 
 ///  543210
 ///  ======

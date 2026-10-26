@@ -32,7 +32,9 @@ add_executable(LucentCore
         engine/window/Window.cpp
         engine/window/Window.h
         engine/graphics/GraphicsDevice.cpp
-        engine/graphics/GraphicsDevice.h)
+        engine/graphics/GraphicsDevice.h
+        engine/shaders/Shader.cpp
+        engine/shaders/Shader.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
@@ -46,6 +48,20 @@ target_link_libraries(LucentCore PRIVATE
         Diligent-GraphicsTools
         Diligent-AssetLoader
 )
+
+set(LUCENT_SHADER_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/engine/shaders")
+file(MAKE_DIRECTORY "${LUCENT_SHADER_OUTPUT_DIR}")
+configure_file(
+        engine/shaders/coreVertexShader.vsh
+        "${LUCENT_SHADER_OUTPUT_DIR}/coreVertexShader.vsh"
+        COPYONLY)
+configure_file(
+        engine/shaders/corePixelShader.psh
+        "${LUCENT_SHADER_OUTPUT_DIR}/corePixelShader.psh"
+        COPYONLY)
+file(TO_CMAKE_PATH "${LUCENT_SHADER_OUTPUT_DIR}" LUCENT_SHADER_OUTPUT_DIR)
+target_compile_definitions(LucentCore PRIVATE
+        LUCENT_SHADER_DIR="${LUCENT_SHADER_OUTPUT_DIR}")
 
 if(PLATFORM_MACOS)
     list(APPEND SOURCES engine/MacOSMetalHelper.mm)
@@ -79,4 +95,3 @@ elseif(APPLE)
             Diligent-GraphicsEngineMetal-shared  # Metal
     )
 endif()
-

@@ -251,7 +251,7 @@ const Char* GetTexViewTypeLiteralName(TEXTURE_VIEW_TYPE ViewType);
 const Char* GetBufferViewTypeLiteralName(BUFFER_VIEW_TYPE ViewType);
 
 /// Returns the literal name of a shader type. For instance,
-/// for a corePixelShader.psh shader, "SHADER_TYPE_PIXEL" will be returned.
+/// for a pixel shader, "SHADER_TYPE_PIXEL" will be returned.
 
 /// \param [in] ShaderType - Shader type.
 /// \return Literal name of the shader type.
@@ -567,7 +567,7 @@ struct MipLevelProperties
     /// \note   For compressed formats, storage width is rounded
     ///         up to the block size. For example, for a texture
     ///         mip with logical width 10 and BC1 format (with 4x4
-    ///         corePixelShader.psh block size), the storage width will be 12.
+    ///         pixel block size), the storage width will be 12.
     Uint32 StorageWidth = 0;
 
     /// Storage mip height.
@@ -575,7 +575,7 @@ struct MipLevelProperties
     /// \note   For compressed formats, storage height is rounded
     ///         up to the block size. For example, for a texture
     ///         mip with logical height 10 and BC1 format (with 4x4
-    ///         corePixelShader.psh block size), the storage height will be 12.
+    ///         pixel block size), the storage height will be 12.
     Uint32 StorageHeight = 0;
 
     /// Mip level depth.

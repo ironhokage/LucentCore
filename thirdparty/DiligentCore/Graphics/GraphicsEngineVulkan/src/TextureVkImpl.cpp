@@ -359,7 +359,7 @@ bool TextureVkImpl::InitializeContentOnHost(const TextureData&          InitData
             if ((SubResData.Stride % PixelSize) != 0)
             {
                 LOG_DVP_WARNING_MESSAGE("Unable to initialize texture '", m_Desc.Name, "' on host: subresource ", subres, " has stride ", SubResData.Stride,
-                                        " that is not multiple of corePixelShader.psh size ", PixelSize, ". The content will be initialized on device.");
+                                        " that is not multiple of pixel size ", PixelSize, ". The content will be initialized on device.");
                 return false;
             }
             vkCopyInfo.memoryRowLength = FmtAttribs.ComponentType == COMPONENT_TYPE_COMPRESSED ?

@@ -178,7 +178,7 @@ inline void _DbgVerifyFilterInfo<TEXTURE_ADDRESS_UNKNOWN>(const LinearTexFilterS
 
 /// Samples 2D texture using bilinear filter.
 ///
-/// \tparam SrcType           - Source corePixelShader.psh type.
+/// \tparam SrcType           - Source pixel type.
 /// \tparam DstType           - Destination type.
 /// \tparam AddressModeU      - U coordinate address mode.
 /// \tparam AddressModeV      - V coordinate address mode.

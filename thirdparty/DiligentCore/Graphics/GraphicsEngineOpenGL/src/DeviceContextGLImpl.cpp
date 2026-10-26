@@ -94,6 +94,17 @@ void DeviceContextGLImpl::SetPipelineState(IPipelineState* pPipelineState)
     else if (Desc.PipelineType == PIPELINE_TYPE_GRAPHICS)
     {
         const GraphicsPipelineDesc& GraphicsPipeline = m_pPipelineState->GetGraphicsPipelineDesc();
+
+        // OpenGL applies primitive restart to list topologies as well as strips.
+        // Enable it only for strips to match Diligent's other backends.
+        // Leaving it enabled for lists also breaks gl_DrawID in llvmpipe's
+        // indexed multi-draw restart path.
+        m_ContextState.EnablePrimitiveRestart(
+            GraphicsPipeline.PrimitiveTopology == PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP ||
+            GraphicsPipeline.PrimitiveTopology == PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP_ADJ ||
+            GraphicsPipeline.PrimitiveTopology == PRIMITIVE_TOPOLOGY_LINE_STRIP ||
+            GraphicsPipeline.PrimitiveTopology == PRIMITIVE_TOPOLOGY_LINE_STRIP_ADJ);
+
         // Set rasterizer state
         {
             const RasterizerStateDesc& RasterizerDesc = GraphicsPipeline.RasterizerDesc;
@@ -1500,7 +1511,7 @@ void DeviceContextGLImpl::ClearDepthStencil(ITextureView*                  pView
 
     bool ScissorTestEnabled = m_ContextState.GetScissorTestEnabled();
     m_ContextState.EnableScissorTest(False);
-    // The corePixelShader.psh ownership test, the scissor test, dithering, and the buffer writemasks affect
+    // The pixel ownership test, the scissor test, dithering, and the buffer writemasks affect
     // the operation of glClear. The scissor box bounds the cleared region. Alpha function,
     // blend function, logical operation, stenciling, texture mapping, and depth-buffering
     // are ignored by glClear.
@@ -1535,7 +1546,7 @@ void DeviceContextGLImpl::ClearRenderTarget(ITextureView* pView, const void* RGB
     if (RGBA == nullptr)
         RGBA = Zero;
 
-    // The corePixelShader.psh ownership test, the scissor test, dithering, and the buffer writemasks affect
+    // The pixel ownership test, the scissor test, dithering, and the buffer writemasks affect
     // the operation of glClear. The scissor box bounds the cleared region. Alpha function,
     // blend function, logical operation, stenciling, texture mapping, and depth-buffering
     // are ignored by glClear.
@@ -1877,7 +1888,7 @@ void DeviceContextGLImpl::CopyTexture(const CopyTextureAttribs& CopyAttribs)
             {
                 const TextureFormatAttribs& FmtAttribs = GetTextureFormatAttribs(SrcTexDesc.Format);
                 DEV_CHECK_ERR(FmtAttribs.ComponentType != COMPONENT_TYPE_COMPRESSED,
-                              "Reading pixels from compressed-format textures to corePixelShader.psh pack buffer is not supported");
+                              "Reading pixels from compressed-format textures to pixel pack buffer is not supported");
 
                 TextureViewDesc SrcTexViewDesc;
                 SrcTexViewDesc.Format = SrcTexDesc.Format;
@@ -1921,7 +1932,7 @@ void DeviceContextGLImpl::CopyTexture(const CopyTextureAttribs& CopyAttribs)
             glReadPixels(pSrcBox->MinX, pSrcBox->MinY, pSrcBox->Width(), pSrcBox->Height(),
                          TransferAttribs.PixelFormat, TransferAttribs.DataType,
                          reinterpret_cast<void*>(StaticCast<size_t>(DstOffset)));
-            DEV_CHECK_GL_ERROR("Failed to read corePixelShader.psh from framebuffer to corePixelShader.psh pack buffer");
+            DEV_CHECK_GL_ERROR("Failed to read pixel from framebuffer to pixel pack buffer");
         }
 
         m_ContextState.BindBuffer(GL_PIXEL_PACK_BUFFER, GLObjectWrappers::GLBufferObj::Null(), true);

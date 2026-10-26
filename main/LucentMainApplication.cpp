@@ -16,9 +16,12 @@ namespace LucentCore
     bool LucentMainApplication::Initialize() {
         try
         {
+            graphics.InitializeRenderPipeline();
             return true;
         }
-        catch (...) {
+        catch (const std::exception& e) {
+            std::cerr << "Failed to initialize render pipeline: "
+                      << e.what() << std::endl;
             return false;
         }
     }

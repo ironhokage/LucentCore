@@ -528,8 +528,8 @@ enum class OpCode : unsigned {
   CalculateLOD = 81, // calculates the level of detail
   DerivCoarseX = 83, // computes the rate of change per stamp in x direction.
   DerivCoarseY = 84, // computes the rate of change per stamp in y direction.
-  DerivFineX = 85,   // computes the rate of change per corePixelShader.psh in x direction.
-  DerivFineY = 86,   // computes the rate of change per corePixelShader.psh in y direction.
+  DerivFineX = 85,   // computes the rate of change per pixel in x direction.
+  DerivFineY = 86,   // computes the rate of change per pixel in y direction.
 
   // Domain and hull shader
   LoadOutputControlPoint = 103, // LoadOutputControlPoint
@@ -584,7 +584,7 @@ enum class OpCode : unsigned {
   ViewID = 138, // returns the view index
 
   // Helper Lanes
-  IsHelperLane = 221, // returns true on helper lanes in corePixelShader.psh shaders
+  IsHelperLane = 221, // returns true on helper lanes in pixel shaders
 
   // Hull shader
   OutputControlPointID = 107, // OutputControlPointID
@@ -698,16 +698,16 @@ enum class OpCode : unsigned {
   // Pixel shader
   AttributeAtVertex =
       137,              // returns the values of the attributes at the vertex.
-  Coverage = 91,        // returns the coverage mask input in a corePixelShader.psh shader
-  Discard = 82,         // discard the current corePixelShader.psh
-  EvalCentroid = 89,    // evaluates an input attribute at corePixelShader.psh center
+  Coverage = 91,        // returns the coverage mask input in a pixel shader
+  Discard = 82,         // discard the current pixel
+  EvalCentroid = 89,    // evaluates an input attribute at pixel center
   EvalSampleIndex = 88, // evaluates an input attribute at a sample location
   EvalSnapped =
-      87, // evaluates an input attribute at corePixelShader.psh center with an offset
+      87, // evaluates an input attribute at pixel center with an offset
   InnerCoverage = 92, // returns underestimated coverage input from conservative
-                      // rasterization in a corePixelShader.psh shader
+                      // rasterization in a pixel shader
   SampleIndex =
-      90, // returns the sample index in a sample-frequency corePixelShader.psh shader
+      90, // returns the sample index in a sample-frequency pixel shader
 
   // Quad Wave Ops
   QuadOp = 123,         // returns the result of a quad-level operation

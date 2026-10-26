@@ -61,19 +61,19 @@ DILIGENT_TYPED_ENUM(BLEND_FACTOR, Int8)
     /// Direct3D counterpart: D3D11_BLEND_ONE/D3D12_BLEND_ONE. OpenGL counterpart: GL_ONE.
     BLEND_FACTOR_ONE,
 
-    /// The blend factor is RGB data from a corePixelShader.psh shader.\n
+    /// The blend factor is RGB data from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_SRC_COLOR/D3D12_BLEND_SRC_COLOR. OpenGL counterpart: GL_SRC_COLOR.
     BLEND_FACTOR_SRC_COLOR,
 
-    /// The blend factor is 1-RGB, where RGB is the data from a corePixelShader.psh shader.\n
+    /// The blend factor is 1-RGB, where RGB is the data from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_INV_SRC_COLOR/D3D12_BLEND_INV_SRC_COLOR. OpenGL counterpart: GL_ONE_MINUS_SRC_COLOR.
     BLEND_FACTOR_INV_SRC_COLOR,
 
-    /// The blend factor is alpha (A) data from a corePixelShader.psh shader.\n
+    /// The blend factor is alpha (A) data from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_SRC_ALPHA/D3D12_BLEND_SRC_ALPHA. OpenGL counterpart: GL_SRC_ALPHA.
     BLEND_FACTOR_SRC_ALPHA,
 
-    /// The blend factor is 1-A, where A is alpha data from a corePixelShader.psh shader.\n
+    /// The blend factor is 1-A, where A is alpha data from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_INV_SRC_ALPHA/D3D12_BLEND_INV_SRC_ALPHA. OpenGL counterpart: GL_ONE_MINUS_SRC_ALPHA.
     BLEND_FACTOR_INV_SRC_ALPHA,
 
@@ -94,7 +94,7 @@ DILIGENT_TYPED_ENUM(BLEND_FACTOR, Int8)
     BLEND_FACTOR_INV_DEST_COLOR,
 
     /// The blend factor is (f,f,f,1), where f = min(As, 1-Ad),
-    /// As is alpha data from a corePixelShader.psh shader, and Ad is alpha data from a render target.\n
+    /// As is alpha data from a pixel shader, and Ad is alpha data from a render target.\n
     /// Direct3D counterpart: D3D11_BLEND_SRC_ALPHA_SAT/D3D12_BLEND_SRC_ALPHA_SAT. OpenGL counterpart: GL_SRC_ALPHA_SATURATE.
     BLEND_FACTOR_SRC_ALPHA_SAT,
 
@@ -106,19 +106,19 @@ DILIGENT_TYPED_ENUM(BLEND_FACTOR, Int8)
     /// Direct3D counterpart: D3D11_BLEND_INV_BLEND_FACTOR/D3D12_BLEND_INV_BLEND_FACTOR. OpenGL counterpart: GL_ONE_MINUS_CONSTANT_COLOR.
     BLEND_FACTOR_INV_BLEND_FACTOR,
 
-    /// The blend factor is the second RGB data output from a corePixelShader.psh shader.\n
+    /// The blend factor is the second RGB data output from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_SRC1_COLOR/D3D12_BLEND_SRC1_COLOR. OpenGL counterpart: GL_SRC1_COLOR.
     BLEND_FACTOR_SRC1_COLOR,
 
-    /// The blend factor is 1-RGB, where RGB is the second RGB data output from a corePixelShader.psh shader.\n
+    /// The blend factor is 1-RGB, where RGB is the second RGB data output from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_INV_SRC1_COLOR/D3D12_BLEND_INV_SRC1_COLOR. OpenGL counterpart: GL_ONE_MINUS_SRC1_COLOR.
     BLEND_FACTOR_INV_SRC1_COLOR,
 
-    /// The blend factor is the second alpha (A) data output from a corePixelShader.psh shader.\n
+    /// The blend factor is the second alpha (A) data output from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_SRC1_ALPHA/D3D12_BLEND_SRC1_ALPHA. OpenGL counterpart: GL_SRC1_ALPHA.
     BLEND_FACTOR_SRC1_ALPHA,
 
-    /// The blend factor is 1-A, where A is the second alpha data output from a corePixelShader.psh shader.\n
+    /// The blend factor is 1-A, where A is the second alpha data output from a pixel shader.\n
     /// Direct3D counterpart: D3D11_BLEND_INV_SRC1_ALPHA/D3D12_BLEND_INV_SRC1_ALPHA. OpenGL counterpart: GL_ONE_MINUS_SRC1_ALPHA.
     BLEND_FACTOR_INV_SRC1_ALPHA,
 
@@ -286,7 +286,7 @@ struct RenderTargetBlendDesc
     /// Enable or disable a logical operation for this render target. Default value: False.
     Bool            LogicOperationEnable  DEFAULT_INITIALIZER(False);
 
-    /// Specifies the blend factor to apply to the RGB value output from the corePixelShader.psh shader
+    /// Specifies the blend factor to apply to the RGB value output from the pixel shader
     /// Default value: Diligent::BLEND_FACTOR_ONE.
     BLEND_FACTOR    SrcBlend              DEFAULT_INITIALIZER(BLEND_FACTOR_ONE);
 
@@ -299,7 +299,7 @@ struct RenderTargetBlendDesc
     /// Default value: Diligent::BLEND_OPERATION_ADD.
     BLEND_OPERATION BlendOp               DEFAULT_INITIALIZER(BLEND_OPERATION_ADD);
 
-    /// Specifies the blend factor to apply to the alpha value output from the corePixelShader.psh shader.
+    /// Specifies the blend factor to apply to the alpha value output from the pixel shader.
     /// Blend factors that end in _COLOR are not allowed.
     /// Default value: Diligent::BLEND_FACTOR_ONE.
     BLEND_FACTOR    SrcBlendAlpha         DEFAULT_INITIALIZER(BLEND_FACTOR_ONE);
@@ -379,7 +379,7 @@ typedef struct RenderTargetBlendDesc RenderTargetBlendDesc;
 struct BlendStateDesc
 {
     /// Specifies whether to use alpha-to-coverage as a multisampling technique
-    /// when setting a corePixelShader.psh to a render target. Default value: False.
+    /// when setting a pixel to a render target. Default value: False.
     Bool AlphaToCoverageEnable DEFAULT_INITIALIZER(False);
 
     /// Specifies whether to enable independent blending in simultaneous render targets.

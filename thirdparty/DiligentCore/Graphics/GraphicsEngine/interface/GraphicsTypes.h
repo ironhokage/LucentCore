@@ -87,7 +87,7 @@ DILIGENT_TYPED_ENUM(SHADER_TYPE, Uint32)
     SHADER_TYPE_TILE             = 0x4000, ///< Tile shader (Only for Metal backend)
     SHADER_TYPE_LAST             = SHADER_TYPE_TILE,
 
-    /// Vertex and corePixelShader.psh shader stages
+    /// Vertex and pixel shader stages
     SHADER_TYPE_VS_PS           = SHADER_TYPE_VERTEX |
                                   SHADER_TYPE_PIXEL,
 
@@ -693,7 +693,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC1_TYPELESS,
 
     /// Four-component unsigned-normalized-integer block-compression format with 5 bits for R, 6 bits for G, 5 bits for B, and 0 or 1 bit for A channel.
-    /// The corePixelShader.psh data is encoded using 8 bytes per 4x4 block (4 bits per corePixelShader.psh) providing 1:8 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 8 bytes per 4x4 block (4 bits per pixel) providing 1:8 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC1_UNORM. OpenGL counterpart: GL_COMPRESSED_RGB_S3TC_DXT1_EXT.\n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -702,7 +702,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC1_UNORM,
 
     /// Four-component unsigned-normalized-integer block-compression sRGB format with 5 bits for R, 6 bits for G, 5 bits for B, and 0 or 1 bit for A channel. \n
-    /// The corePixelShader.psh data is encoded using 8 bytes per 4x4 block (4 bits per corePixelShader.psh) providing 1:8 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 8 bytes per 4x4 block (4 bits per pixel) providing 1:8 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC1_UNORM_SRGB. OpenGL counterpart: GL_COMPRESSED_SRGB_S3TC_DXT1_EXT.\n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -719,7 +719,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC2_TYPELESS,
 
     /// Four-component unsigned-normalized-integer block-compression format with 5 bits for R, 6 bits for G, 5 bits for B, and 4 bits for low-coherent separate A channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:4 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:4 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC2_UNORM. OpenGL counterpart: GL_COMPRESSED_RGBA_S3TC_DXT3_EXT. \n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -728,7 +728,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC2_UNORM,
 
     /// Four-component signed-normalized-integer block-compression sRGB format with 5 bits for R, 6 bits for G, 5 bits for B, and 4 bits for low-coherent separate A channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:4 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:4 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC2_UNORM_SRGB. OpenGL counterpart: GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT. \n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -745,7 +745,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC3_TYPELESS,
 
     /// Four-component unsigned-normalized-integer block-compression format with 5 bits for R, 6 bits for G, 5 bits for B, and 8 bits for highly-coherent A channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:4 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:4 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC3_UNORM. OpenGL counterpart: GL_COMPRESSED_RGBA_S3TC_DXT5_EXT. \n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -754,7 +754,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC3_UNORM,
 
     /// Four-component unsigned-normalized-integer block-compression sRGB format with 5 bits for R, 6 bits for G, 5 bits for B, and 8 bits for highly-coherent A channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:4 compression ratio against RGBA8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:4 compression ratio against RGBA8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC3_UNORM_SRGB. OpenGL counterpart: GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT. \n
     /// [GL_EXT_texture_compression_s3tc]: https://www.khronos.org/registry/gles/extensions/EXT/texture_compression_s3tc.txt
     /// OpenGL & OpenGLES: [GL_EXT_texture_compression_s3tc][] extension is required
@@ -771,7 +771,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC4_TYPELESS,
 
     /// One-component unsigned-normalized-integer block-compression format with 8 bits for R channel.
-    /// The corePixelShader.psh data is encoded using 8 bytes per 4x4 block (4 bits per corePixelShader.psh) providing 1:2 compression ratio against R8 format. \n
+    /// The pixel data is encoded using 8 bytes per 4x4 block (4 bits per pixel) providing 1:2 compression ratio against R8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC4_UNORM. OpenGL counterpart: GL_COMPRESSED_RED_RGTC1. \n
     /// [GL_ARB_texture_compression_rgtc]: https://www.opengl.org/registry/specs/ARB/texture_compression_rgtc.txt
     /// OpenGL & OpenGLES: [GL_ARB_texture_compression_rgtc][] extension is required
@@ -780,7 +780,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC4_UNORM,
 
     /// One-component signed-normalized-integer block-compression format with 8 bits for R channel.
-    /// The corePixelShader.psh data is encoded using 8 bytes per 4x4 block (4 bits per corePixelShader.psh) providing 1:2 compression ratio against R8 format. \n
+    /// The pixel data is encoded using 8 bytes per 4x4 block (4 bits per pixel) providing 1:2 compression ratio against R8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC4_SNORM. OpenGL counterpart: GL_COMPRESSED_SIGNED_RED_RGTC1. \n
     /// [GL_ARB_texture_compression_rgtc]: https://www.opengl.org/registry/specs/ARB/texture_compression_rgtc.txt
     /// OpenGL & OpenGLES: [GL_ARB_texture_compression_rgtc][] extension is required
@@ -797,7 +797,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC5_TYPELESS,
 
     /// Two-component unsigned-normalized-integer block-compression format with 8 bits for R and 8 bits for G channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:2 compression ratio against RG8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:2 compression ratio against RG8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC5_UNORM. OpenGL counterpart: GL_COMPRESSED_RG_RGTC2. \n
     /// [GL_ARB_texture_compression_rgtc]: https://www.opengl.org/registry/specs/ARB/texture_compression_rgtc.txt
     /// OpenGL & OpenGLES: [GL_ARB_texture_compression_rgtc][] extension is required
@@ -806,7 +806,7 @@ DILIGENT_TYPED_ENUM(TEXTURE_FORMAT, Uint16)
     TEX_FORMAT_BC5_UNORM,
 
     /// Two-component signed-normalized-integer block-compression format with 8 bits for R and 8 bits for G channel.
-    /// The corePixelShader.psh data is encoded using 16 bytes per 4x4 block (8 bits per corePixelShader.psh) providing 1:2 compression ratio against RG8 format. \n
+    /// The pixel data is encoded using 16 bytes per 4x4 block (8 bits per pixel) providing 1:2 compression ratio against RG8 format. \n
     /// D3D counterpart: DXGI_FORMAT_BC5_SNORM. OpenGL counterpart: GL_COMPRESSED_SIGNED_RG_RGTC2. \n
     /// [GL_ARB_texture_compression_rgtc]: https://www.opengl.org/registry/specs/ARB/texture_compression_rgtc.txt
     /// OpenGL & OpenGLES: [GL_ARB_texture_compression_rgtc][] extension is required
@@ -1590,7 +1590,7 @@ enum QUERY_TYPE
     /// type IDeviceContext::BeginQuery is disabled. IQuery::GetData fills a Diligent::QueryDataTimestamp struct.
     QUERY_TYPE_TIMESTAMP,
 
-    /// Gets pipeline statistics, such as the number of corePixelShader.psh shader invocations in between IDeviceContext::BeginQuery
+    /// Gets pipeline statistics, such as the number of pixel shader invocations in between IDeviceContext::BeginQuery
     /// and IDeviceContext::EndQuery. IQuery::GetData fills a Diligent::QueryDataPipelineStatistics struct.
     QUERY_TYPE_PIPELINE_STATISTICS,
 
@@ -1738,7 +1738,7 @@ struct DeviceFeatures
     /// tessellation, and geometry shader stages.
     DEVICE_FEATURE_STATE VertexPipelineUAVWritesAndAtomics DEFAULT_INITIALIZER(DEVICE_FEATURE_STATE_DISABLED);
 
-    /// Indicates if device supports writes to UAVs as well as atomic operations in corePixelShader.psh
+    /// Indicates if device supports writes to UAVs as well as atomic operations in pixel
     /// shader stage.
     DEVICE_FEATURE_STATE PixelUAVWritesAndAtomics          DEFAULT_INITIALIZER(DEVICE_FEATURE_STATE_DISABLED);
 
@@ -2936,7 +2936,7 @@ DILIGENT_TYPED_ENUM(SHADING_RATE_CAP_FLAGS, Uint16)
     /// * GLSL: `gl_SampleMaskIn`, `gl_SampleMask`.
     SHADING_RATE_CAP_FLAG_SHADER_SAMPLE_MASK                    = 1u << 4,
 
-    /// Allows to write depth and stencil from the corePixelShader.psh shader.
+    /// Allows to write depth and stencil from the pixel shader.
     SHADING_RATE_CAP_FLAG_SHADER_DEPTH_STENCIL_WRITE            = 1u << 5,
 
     /// Allows to use per primitive shading rate when multiple viewports are used.
@@ -2949,7 +2949,7 @@ DILIGENT_TYPED_ENUM(SHADING_RATE_CAP_FLAGS, Uint16)
     /// Allows to use texture 2D array for shading rate.
     SHADING_RATE_CAP_FLAG_TEXTURE_ARRAY                         = 1u << 8,
 
-    /// Allows to read current shading rate in the corePixelShader.psh shader.
+    /// Allows to read current shading rate in the pixel shader.
     /// * HLSL: `in SV_ShadingRate`
     /// * GLSL: `gl_ShadingRate`.
     SHADING_RATE_CAP_FLAG_SHADING_RATE_SHADER_INPUT             = 1u << 9,
@@ -3130,22 +3130,22 @@ DILIGENT_TYPED_ENUM(SPARSE_RESOURCE_CAP_FLAGS, Uint32)
     /// Specifies whether the device supports sparse buffers.
     SPARSE_RESOURCE_CAP_FLAG_BUFFER             = 1u << 1,
 
-    /// Specifies whether the device supports sparse 2D textures with 1 sample per corePixelShader.psh.
+    /// Specifies whether the device supports sparse 2D textures with 1 sample per pixel.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_2D         = 1u << 2,
 
     /// Specifies whether the device supports sparse 3D textures.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_3D         = 1u << 3,
 
-    /// Specifies whether the device supports sparse 2D textures with 2 samples per corePixelShader.psh.
+    /// Specifies whether the device supports sparse 2D textures with 2 samples per pixel.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_2_SAMPLES  = 1u << 4,
 
-    /// Specifies whether the device supports sparse 2D textures with 4 samples per corePixelShader.psh.
+    /// Specifies whether the device supports sparse 2D textures with 4 samples per pixel.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_4_SAMPLES  = 1u << 5,
 
-    /// Specifies whether the device supports sparse 2D textures with 8 samples per corePixelShader.psh.
+    /// Specifies whether the device supports sparse 2D textures with 8 samples per pixel.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_8_SAMPLES  = 1u << 6,
 
-    /// Specifies whether the device supports sparse 2D textures with 16 samples per corePixelShader.psh.
+    /// Specifies whether the device supports sparse 2D textures with 16 samples per pixel.
     SPARSE_RESOURCE_CAP_FLAG_TEXTURE_16_SAMPLES = 1u << 7,
 
     /// Specifies whether the device can correctly access memory aliased into multiple locations,

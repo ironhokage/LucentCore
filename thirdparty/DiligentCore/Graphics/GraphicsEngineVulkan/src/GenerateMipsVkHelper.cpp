@@ -132,7 +132,7 @@ void GenerateMips(TextureViewVkImpl& TexView, DeviceContextVkImpl& Ctx)
         }
 
         // For sRGB source formats, nonlinear RGB values are converted to linear representation prior to filtering.
-        // In case of sRGB destination format, linear RGB values are converted to nonlinear representation before writing the corePixelShader.psh to the image.
+        // In case of sRGB destination format, linear RGB values are converted to nonlinear representation before writing the pixel to the image.
         CmdBuffer.BlitImage(vkImage,
                             VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, //  must be VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL or VK_IMAGE_LAYOUT_GENERAL
                             vkImage,

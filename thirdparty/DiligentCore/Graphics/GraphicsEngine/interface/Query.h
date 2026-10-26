@@ -117,7 +117,7 @@ struct QueryDataPipelineStatistics
     /// Number of times a geometry shader was invoked.
     Uint64 GSInvocations DEFAULT_INITIALIZER(0);
 
-    /// Number of times a corePixelShader.psh shader shader was invoked.
+    /// Number of times a pixel shader shader was invoked.
     Uint64 PSInvocations DEFAULT_INITIALIZER(0);
 
     /// Number of times a hull shader shader was invoked.

@@ -30,7 +30,7 @@
 #   | Item                      | Section in the right pane             |
 #   | ------------------------- | ------------------------------------- |
 #   | OS, VM                    | Set up job                            |
-#   | git repo, commit hash     | Run actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8               |
+#   | git repo, commit hash     | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               |
 #   | gcc, tools                | Environment info                      |
 #
 # - To fail earlier, order of tests in the same job are roughly sorted by
@@ -57,6 +57,37 @@ permissions:
   contents: read
 
 jobs:
+  reproduce-system-header-in-extern-c:
+    name: Reproduce system header included inside extern C
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Install AArch64 C++ cross-compiler
+      run: |
+        sudo apt-get update
+        sudo apt-get install g++-aarch64-linux-gnu
+
+    - name: Reproduce issue 1122
+      run: |
+        probe_dir="${RUNNER_TEMP}/xxhash-extern-c-probe"
+        mkdir -p "${probe_dir}"
+        # Model a system arm_neon.h that exposes C++ declarations. Such
+        # declarations are ill-formed when xxhash.h includes it in extern "C".
+        cat > "${probe_dir}/arm_neon.h" <<'EOF'
+        #include_next <arm_neon.h>
+        template <typename T>
+        struct XXH_system_header_cxx_probe {};
+        EOF
+        aarch64-linux-gnu-g++ \
+          -std=c++11 \
+          -march=armv8-a+simd \
+          -Wall -Wextra -Werror \
+          -I"${probe_dir}" \
+          -x c++ \
+          -fsyntax-only \
+          xxhash.c
+
   xxhash-c-compilers:
     name: CC=${{ matrix.cc }}, ${{ matrix.os }}
     strategy:
@@ -100,7 +131,7 @@ jobs:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: apt-get install
       run: |
@@ -161,7 +192,7 @@ jobs:
     - name: test-all
       if: always()
       run: |
-        make clean test-all
+        make clean test-all MOREFLAGS="-Wconversion -Werror"
 
     - name: test-alias
       run: |
@@ -173,7 +204,7 @@ jobs:
     name: Linux x64 check results consistency
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Environment info
       run: |
@@ -221,23 +252,23 @@ jobs:
       CC: emcc
 
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Setup cache
       id: cache-system-libraries
-      uses: actions/cache@v5
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ${{env.EM_CACHE_FOLDER}}
         key: em${{env.EM_VERSION}}-node${{ matrix.node-version }}-${{ runner.os }}
 
     - name: Setup emsdk
-      uses: mymindstorm/setup-emsdk@v14
+      uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
       with:
         version: ${{env.EM_VERSION}}
         actions-cache-folder: ${{env.EM_CACHE_FOLDER}}
 
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
       with:
         node-version: ${{ matrix.node-version }}
 
@@ -265,7 +296,7 @@ jobs:
     name: Linux x64 misc tests
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: apt-get install
       run: |
@@ -308,11 +339,17 @@ jobs:
       run: |
         make clean test-cli-comment-line
 
+    - name: LIBXXH_DISPATCH static library
+      run: |
+        make clean libxxhash.a LIBXXH_DISPATCH=1
+        cc -Wall -Wextra -Werror tests/inlineDispatch.c libxxhash.a -o staticDispatch
+        ./staticDispatch
+
   ubuntu-cmake-unofficial:
     name: Linux x64 cmake unofficial build test
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Environment info
       run: |
@@ -421,7 +458,7 @@ jobs:
       XEMU: ${{ matrix.xemu }}
       MOREFLAGS: -Werror
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt update & install (1)
       run: |
         sudo apt-get update
@@ -507,7 +544,7 @@ jobs:
           { os: macos-latest },
         ]
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Environment info
       run: |
@@ -522,6 +559,12 @@ jobs:
       run: |
         # test scenario where "stdout" is not the console
         make clean test MOREFLAGS='-Werror' | tee
+
+    - name: Rosetta cross-compile to ARM64 (#1081)
+      run: |
+        arch -x86_64 /usr/bin/make clean
+        arch -x86_64 /usr/bin/make CC=/usr/bin/clang CFLAGS='-O2 -arch arm64 -Werror' xxhsum
+        file xxhsum | grep 'Mach-O 64-bit executable arm64'
 
 
   # Windows, { VC++2022, VC++2019 } x { x64, Win32, ARM, ARM64 }
@@ -553,7 +596,7 @@ jobs:
         shell: pwsh -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop'; $PSNativeCommandUseErrorActionPreference=$true; & {0}"
 
     steps:
-    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Build ${{ matrix.system.os }}, ${{ matrix.arch }}
       run: |
@@ -572,6 +615,58 @@ jobs:
       if: ${{ matrix.arch == 'x64' || matrix.arch == 'Win32' }}
       run: |
         C:\install\bin\xxhsum.exe -bi1
+
+    - name: Verify PathCch is loaded dynamically
+      if: ${{ matrix.arch == 'x64' }}
+      run: |
+        $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+        $vsPath = & $vswhere -latest -property installationPath
+        $dumpbin = Get-ChildItem "$vsPath\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1
+        $imports = & $dumpbin.FullName /imports C:\install\bin\xxhsum.exe
+        if ($imports -match "PathCch(Canonicalize|Combine)Ex") { throw "xxhsum.exe imports PathCch statically" }
+
+    - name: Test Windows paths
+      if: ${{ matrix.arch == 'x64' }}
+      run: |
+        $shareName = "xxhash-ci-$PID"
+        $account = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+        New-SmbShare -Name $shareName -Path $env:TMP -FullAccess $account
+        try {
+          $env:XXHASH_TEST_UNC_ROOT = "\\localhost\$shareName"
+          cmd /d /c tests\windows\00-test-all.bat
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally {
+          Remove-SmbShare -Name $shareName -Force
+        }
+
+    - name: Test long Unicode path
+      if: ${{ matrix.arch == 'x64' }}
+      run: |
+        $component = "long-unicode-path-" + ("x" * 90)
+        $root = Join-Path $env:TMP "xxhash-unicode-$PID"
+        $directory = Join-Path (Join-Path (Join-Path $root $component) $component) $component
+        $file = Join-Path $directory "résumé-日本語.txt"
+        if ($file.Length -le 260) { throw "Unicode test path is not long enough" }
+        try {
+          [System.IO.Directory]::CreateDirectory("\\?\$directory") | Out-Null
+          [System.IO.File]::WriteAllText("\\?\$file", "xxHash")
+          C:\install\bin\xxhsum.exe $file
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          C:\install\bin\xxhsum.exe "\\?\$file"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally {
+          if ([System.IO.Directory]::Exists("\\?\$root")) {
+            [System.IO.Directory]::Delete("\\?\$root", $true)
+          }
+        }
+
+    - name: Test MSVC link-time optimization
+      if: ${{ matrix.arch == 'x64' }}
+      shell: cmd
+      run: |
+        call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+        cl /nologo /O2 /GL /W4 /WX /I. xxhash.c tests\msvc_ltcg_test.cpp /Fe:msvc_ltcg_test.exe /link /LTCG /WX
+        msvc_ltcg_test.exe
 
 
     - name: Build ${{ matrix.system.os }}, ${{ matrix.arch }}, with DISPATCH
@@ -636,8 +731,8 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
-      - uses: msys2/setup-msys2@7efe20baefed56359985e327d329042cde2434ff # v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
         with:
           msystem: MSYS
           install: mingw-w64-i686-make ${{ matrix.toolchain }}
@@ -657,7 +752,6 @@ jobs:
           # Expected output is "./xxhsum.exe: PE32+ executable (console) x86-64, for MS Windows"
           file ./xxhsum.exe
           file ./xxhsum.exe | grep -q 'x86-64' || $(exit 1)
-          ./xxhsum.exe --version
 
       - name: mingw32
         if: ${{ matrix.msystem == 'mingw32' }}
@@ -668,4 +762,9 @@ jobs:
           # Expected output is "./xxhsum.exe: PE32 executable (console) Intel i386, for MS Windows"
           file ./xxhsum.exe
           file ./xxhsum.exe | grep -q '386' || $(exit 1)
+
+      - name: Test MinGW binary
+        run: |
           ./xxhsum.exe --version
+          cmd.exe //d //c "xxhsum.exe *.c > nul"
+          cmd.exe //d //c "set XXHSUM_EXE=%CD%\xxhsum.exe&& call tests\windows\00-test-all.bat"

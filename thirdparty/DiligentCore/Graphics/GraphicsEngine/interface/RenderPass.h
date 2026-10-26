@@ -262,7 +262,7 @@ struct SubpassDesc
 
     /// Pointer to the array of color render target attachments, see Diligent::AttachmentReference.
 
-    /// Each element of the `pRenderTargetAttachments` array corresponds to an output in the corePixelShader.psh shader,
+    /// Each element of the `pRenderTargetAttachments` array corresponds to an output in the pixel shader,
     /// i.e. if the shader declares an output variable decorated with a render target index X, then it uses
     /// the attachment provided in `pRenderTargetAttachments[X]`. If the attachment index is ATTACHMENT_UNUSED,
     /// writes to this render target are ignored.
@@ -273,7 +273,7 @@ struct SubpassDesc
     /// If `pResolveAttachments` is not `NULL`, each of its elements corresponds to a render target attachment
     /// (the element in pRenderTargetAttachments at the same index), and a multisample resolve operation is
     /// defined for each attachment. At the end of each subpass, multisample resolve operations read the subpass's
-    /// color attachments, and resolve the samples for each corePixelShader.psh within the render area to the same corePixelShader.psh location
+    /// color attachments, and resolve the samples for each pixel within the render area to the same pixel location
     /// in the corresponding resolve attachments, unless the resolve attachment index is ATTACHMENT_UNUSED.
     const AttachmentReference*  pResolveAttachments         DEFAULT_INITIALIZER(nullptr);
 

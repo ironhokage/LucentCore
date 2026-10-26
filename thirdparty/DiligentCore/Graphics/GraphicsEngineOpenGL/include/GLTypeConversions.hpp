@@ -299,7 +299,7 @@ inline Uint32 GetNumPixelFormatComponents(GLenum Format)
         case GL_DEPTH_STENCIL:
             return 1;
 
-        default: UNEXPECTED("Unknown corePixelShader.psh format"); return 0;
+        default: UNEXPECTED("Unknown pixel format"); return 0;
     };
 }
 
@@ -332,7 +332,7 @@ inline Uint32 GetPixelTypeSize(GLenum Type)
 
         case GL_FLOAT_32_UNSIGNED_INT_24_8_REV:return sizeof(GLfloat) + sizeof(GLuint);
 
-        default: UNEXPECTED( "Unknown corePixelShader.psh type" ); return 0;
+        default: UNEXPECTED( "Unknown pixel type" ); return 0;
             // clang-format on
     }
 }

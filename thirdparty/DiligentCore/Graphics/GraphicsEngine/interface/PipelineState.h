@@ -220,13 +220,13 @@ struct PipelineResourceLayoutDesc
     /// Default shader variable merge stages.
 
     /// By default, all variables not found in the Variables array define separate resources.
-    /// For example, if there is resource `"g_Texture"` in the vertex and corePixelShader.psh shader stages, there
+    /// For example, if there is resource `"g_Texture"` in the vertex and pixel shader stages, there
     /// will be two separate resources in both stages. This member defines shader stages
     /// in which default variables will be combined.
     /// For example, if `DefaultVariableMergeStages == SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL`,
     /// then both resources in the example above will be combined into a single one.
     /// If there is another `"g_Texture"` in geometry shader, it will be separate from combined
-    /// vertex-corePixelShader.psh "g_Texture".
+    /// vertex-pixel "g_Texture".
     /// This member has no effect on variables defined in Variables array.
     SHADER_TYPE                         DefaultVariableMergeStages DEFAULT_INITIALIZER(SHADER_TYPE_UNKNOWN);
 
@@ -1356,8 +1356,8 @@ DILIGENT_BEGIN_INTERFACE(IPipelineState, IDeviceObject)
     /// \return     true if this PSO is compatible with pPSO. false otherwise.
     /// 
     /// The function only checks that shader resource layouts are compatible, but
-    /// does not check if resource types match. For instance, if a corePixelShader.psh shader in one PSO
-    /// uses a texture at slot 0, and a corePixelShader.psh shader in another PSO uses texture array at slot 0,
+    /// does not check if resource types match. For instance, if a pixel shader in one PSO
+    /// uses a texture at slot 0, and a pixel shader in another PSO uses texture array at slot 0,
     /// the pipelines will be compatible. However, if you try to use SRB object from the first pipeline
     /// to commit resources for the second pipeline, a runtime error will occur.\n
     /// The function only checks compatibility of shader resource layouts. It does not take
