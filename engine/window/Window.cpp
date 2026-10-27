@@ -174,7 +174,7 @@ namespace LucentCore
 
         NativeWindow = Window;
 #endif
-        glfwGetWindowSize(m_Window, &windowWidth, &windowHeight);
+        glfwGetFramebufferSize(m_Window, &windowWidth, &windowHeight);
 
         SCDesc.Width  = static_cast<Diligent::Uint32>(windowWidth);
         SCDesc.Height = static_cast<Diligent::Uint32>(windowHeight);

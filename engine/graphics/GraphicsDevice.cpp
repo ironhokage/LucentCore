@@ -13,6 +13,7 @@
     #endif
 
     #include "GraphicsDevice.h"
+    #include <glm/gtc/matrix_transform.hpp>
 
         LucentCore::GraphicsDevice::GraphicsDevice() = default;
 
@@ -72,7 +73,7 @@
             return true;
     }
 
-    void LucentCore::GraphicsDevice::InitializeRenderPipeline()
+        void LucentCore::GraphicsDevice::CreatePipelineState()
     {
         //
         Diligent::GraphicsPipelineStateCreateInfo PSOCreateInfo;
@@ -99,7 +100,7 @@
         PSOCreateInfo.GraphicsPipeline.RasterizerDesc.CullMode = Diligent::CULL_MODE_NONE;
 
         //
-        PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::False;
+        PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::True;
 
         //
         Diligent::ShaderCreateInfo ShaderCI;
@@ -111,15 +112,35 @@
         ShaderCI.Desc.UseCombinedTextureSamplers = Diligent::True;
 
         //
+        ShaderCI.CompileFlags = Diligent::SHADER_COMPILE_FLAG_PACK_MATRIX_ROW_MAJOR;
+
+        //
+        Diligent::ShaderMacro Macros[] = {{"CONVERT_PS_OUTPUT_TO_GAMMA", m_ConvertPSOutputToGamma ? "1" : "0"}};
+        ShaderCI.Macros      = {Macros, _countof(Macros)};
+
+        //
+        Diligent::RefCntAutoPtr<Diligent::IShaderSourceInputStreamFactory> pShaderSourceFactory;
+        m_pDevice->GetEngineFactory()->CreateDefaultShaderSourceStreamFactory(nullptr, &pShaderSourceFactory);
+        ShaderCI.pShaderSourceStreamFactory = pShaderSourceFactory;
+
+        //
         Diligent::RefCntAutoPtr<Diligent::IShader> pVS;
         {
-            ShaderCI.Desc.ShaderType = Diligent::SHADER_TYPE_VERTEX;
-            ShaderCI.EntryPoint = "main";
-            ShaderCI.Desc.Name  = "Triangle vertex shader";
-            std::string vertexSource = shader.ReadShaderSource(std::string{LUCENT_SHADER_DIR} + "/coreVertexShader.vsh");
-            ShaderCI.Source = vertexSource.c_str();
+            //
+            ShaderCI.Desc.ShaderType = Diligent::SHADER_TYPE_VERTEX; //
+            ShaderCI.EntryPoint = "main"; //
+            ShaderCI.Desc.Name  = "Cube vertex shader"; //
+            std::string vertexSource = shader.ReadShaderSource(std::string{LUCENT_SHADER_DIR} + "/coreVertexShader.vsh"); //
+            ShaderCI.Source = vertexSource.c_str(); //
+            m_pDevice->CreateShader(ShaderCI, &pVS); //
 
-            m_pDevice->CreateShader(ShaderCI, &pVS);
+            //
+            Diligent::BufferDesc BuffDesc; //
+            BuffDesc.Name           = "VS constants buffer"; //
+            BuffDesc.Size            = sizeof(glm::mat4); //
+            BuffDesc.Usage           = Diligent::USAGE_DEFAULT; //
+            BuffDesc.BindFlags       = Diligent::BIND_UNIFORM_BUFFER; //
+            m_pDevice->CreateBuffer(BuffDesc, nullptr, &m_VSConstants); //
         }
 
         //
@@ -127,44 +148,195 @@
         {
             ShaderCI.Desc.ShaderType = Diligent::SHADER_TYPE_PIXEL;
             ShaderCI.EntryPoint = "main";
-            ShaderCI.Desc.Name  = "Triangle pixel shader";
+            ShaderCI.Desc.Name  = "Cube pixel shader";
             std::string pixelSource = shader.ReadShaderSource(std::string{LUCENT_SHADER_DIR} + "/corePixelShader.psh");
             ShaderCI.Source = pixelSource.c_str();
 
             m_pDevice->CreateShader(ShaderCI, &pPS);
         }
 
-        // Finally, create the pipeline state
+        //
+        Diligent::LayoutElement LayoutElems[] =
+        {
+            Diligent::LayoutElement{0, 0, 3, Diligent::VT_FLOAT32, false},
+            Diligent::LayoutElement{1, 0, 4, Diligent::VT_FLOAT32, false}
+        };
+
+        PSOCreateInfo.GraphicsPipeline.InputLayout.LayoutElements = LayoutElems;
+        PSOCreateInfo.GraphicsPipeline.InputLayout.NumElements = _countof(LayoutElems);
+
+        //
         PSOCreateInfo.pVS = pVS;
         PSOCreateInfo.pPS = pPS;
+
+        //
+        PSOCreateInfo.PSODesc.ResourceLayout.DefaultVariableType = Diligent::SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
+
+        //
         m_pDevice->CreateGraphicsPipelineState(PSOCreateInfo, &m_pPSO);
+
+        //
+        m_pPSO->GetStaticVariableByName(Diligent::SHADER_TYPE_VERTEX, "Constants")->Set(m_VSConstants);
+
+        //
+        m_pPSO->CreateShaderResourceBinding(&m_pSRB, true);
     }
 
-    void LucentCore::GraphicsDevice::Render() {
+    //
+    void LucentCore::GraphicsDevice::CreateVertexBuffer()
+    {
+        struct Vertex
+        {
+            glm::vec3 pos;
+            glm::vec4 color;
+        };
+            
+        constexpr Vertex CubeVerts[8] = 
+        {
+            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}},
+            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}},
+            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec4{1.0f, 1.0f, 1.0f, 1.0f}},
 
-        constexpr float ClearColor[4] = { 0.1f, 0.4f, 0.8f, 1.0f };
+            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec4{1.0f, 1.0f, 0.0f, 1.0f}},
+            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec4{0.0f, 1.0f, 1.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}},
+            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec4{0.2f, 0.2f, 0.2f, 1.f}},
+        };
+
+        //
+        Diligent::BufferDesc VertBuffDesc;
+
+        //
+        VertBuffDesc.Name = "Cube vertex buffer";
+        VertBuffDesc.Usage = Diligent::USAGE_IMMUTABLE;
+        VertBuffDesc.BindFlags = Diligent::BIND_VERTEX_BUFFER;
+        VertBuffDesc.Size      = sizeof(CubeVerts);
+
+        //
+        Diligent::BufferData VBData;
+
+        //
+        VBData.pData    = CubeVerts;
+        VBData.DataSize = sizeof(CubeVerts);
+        m_pDevice->CreateBuffer(VertBuffDesc, &VBData, &m_CubeVertexBuffer);
+    }
+
+    //
+    void LucentCore::GraphicsDevice::CreateIndexBuffer()
+    {
+
+         constexpr Diligent::Uint32 Indices[] =
+        {
+            2,0,1, 2,3,0,
+            4,6,5, 4,7,6,
+            0,7,4, 0,3,7,
+            1,0,4, 1,4,5,
+            1,5,2, 5,6,2,
+            3,6,7, 3,2,6
+        };
+
+        //
+        Diligent::BufferDesc IndBuffDesc;
+
+        //
+        IndBuffDesc.Name      = "Cube index buffer";
+        IndBuffDesc.Usage     = Diligent::USAGE_IMMUTABLE;
+        IndBuffDesc.BindFlags = Diligent::BIND_INDEX_BUFFER;
+        IndBuffDesc.Size      = sizeof(Indices);
+
+        //
+        Diligent::BufferData IBData;
+
+        //
+        IBData.pData    = Indices;
+        IBData.DataSize = sizeof(Indices);
+        m_pDevice->CreateBuffer(IndBuffDesc, &IBData, &m_CubeIndexBuffer);
+    }
+
+    //
+    void LucentCore::GraphicsDevice::InitializeRenderPipeline()
+    {
+        const Diligent::SwapChainDesc& swapChainDesc = m_pSwapChain->GetDesc();
+        UpdateWorldViewProjMatrix(swapChainDesc.Width, swapChainDesc.Height);
+
+        CreatePipelineState();
+        CreateVertexBuffer();
+        CreateIndexBuffer();
+    }
+
+    void LucentCore::GraphicsDevice::UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height)
+    {
+        if (width == 0 || height == 0)
+            return;
+
+        const float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+
+        const glm::mat4 model =
+            glm::rotate(glm::mat4{1.0f}, glm::radians(25.0f), glm::vec3{1.0f, 0.0f, 0.0f}) *
+            glm::rotate(glm::mat4{1.0f}, glm::radians(55.0f), glm::vec3{0.0f, 1.0f, 0.0f}) *
+            glm::scale(glm::mat4{1.0f}, glm::vec3{0.3f});
+
+        const glm::mat4 view = glm::lookAt(
+            glm::vec3{0.0f, 0.0f, -4.0f},
+            glm::vec3{0.0f, 0.0f, 0.0f},
+            glm::vec3{0.0f, 1.0f, 0.0f});
+
+        const glm::mat4 projection = glm::perspectiveRH_ZO(
+            glm::radians(45.0f), aspectRatio, 0.1f, 100.0f);
+
+        m_WorldViewProjMatrix = projection * view * model;
+    }
+
+    //
+    void LucentCore::GraphicsDevice::Render() {
 
         Diligent::ITextureView* pRTV = m_pSwapChain->GetCurrentBackBufferRTV();
         Diligent::ITextureView* pDSV = m_pSwapChain->GetDepthBufferDSV();
 
+        glm::vec4 ClearColor = { 0.1f, 0.4f, 0.8f, 1.0f };
+
         m_pImmediateContext->SetRenderTargets(1, &pRTV, pDSV, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+        m_pImmediateContext->SetViewports(1, nullptr, 0, 0);
     
         m_pImmediateContext->ClearDepthStencil(pDSV, Diligent::CLEAR_DEPTH_FLAG, 1.f, 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-        m_pImmediateContext->ClearRenderTarget(pRTV, ClearColor, Diligent::RESOURCE_STATE_TRANSITION_MODE_VERIFY);
+        m_pImmediateContext->ClearRenderTarget(pRTV, &ClearColor[0], Diligent::RESOURCE_STATE_TRANSITION_MODE_VERIFY);
+
+        m_pImmediateContext->UpdateBuffer(
+            m_VSConstants, 0, sizeof(m_WorldViewProjMatrix), &m_WorldViewProjMatrix,
+            Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+
+        const Diligent::Uint64 offset   = 0;
+        Diligent::IBuffer*     pBuffs[] = {m_CubeVertexBuffer};
+        m_pImmediateContext->SetVertexBuffers(0, 1, pBuffs, &offset, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION, Diligent::SET_VERTEX_BUFFERS_FLAG_RESET);
+        m_pImmediateContext->SetIndexBuffer(m_CubeIndexBuffer, 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         m_pImmediateContext->SetPipelineState(m_pPSO);
+        m_pImmediateContext->CommitShaderResources(m_pSRB, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
-        Diligent::DrawAttribs drawAttrs;
-        drawAttrs.NumVertices = 3; 
-        m_pImmediateContext->Draw(drawAttrs);
 
-        m_pImmediateContext->Flush();
+        Diligent::DrawIndexedAttribs DrawAttrs;
+        DrawAttrs.IndexType  =  Diligent::VT_UINT32; // Index type
+        DrawAttrs.NumIndices = 36;
+        // Verify the state of vertex and index buffers
+        DrawAttrs.Flags =  Diligent::DRAW_FLAG_VERIFY_ALL;
+        m_pImmediateContext->DrawIndexed(DrawAttrs);
+
         m_pSwapChain->Present();
+    
     }
+
+    //
     void LucentCore::GraphicsDevice::OnResize(GLFWwindow *wnd, int w, int h) {
-      if (m_pSwapChain != nullptr)
-        m_pSwapChain->Resize(static_cast<Diligent::Uint32>(w), static_cast<Diligent::Uint32>(h));
+        if (m_pSwapChain != nullptr && w > 0 && h > 0) {
+            const auto width = static_cast<Diligent::Uint32>(w);
+            const auto height = static_cast<Diligent::Uint32>(h);
+            m_pSwapChain->Resize(width, height);
+            UpdateWorldViewProjMatrix(width, height);
+        }
     }
+
+    //
     void LucentCore::GraphicsDevice::Shutdown() {
         if (m_pImmediateContext){
             m_pImmediateContext->Flush();

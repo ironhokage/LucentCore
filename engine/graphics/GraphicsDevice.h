@@ -5,9 +5,11 @@
 #pragma once
 
 #include "GLFW/glfw3.h"
+#include "glm/glm.hpp"
 #include "RefCntAutoPtr.hpp"
 #include "RenderDevice.h"
 #include "DeviceContext.h"
+#include "EngineFactory.h"
 #include "SwapChain.h"
 #include "NativeWindow.h"
 #include "Shader.h"
@@ -39,10 +41,25 @@ public:
 
 private:
 
-        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>  m_pDevice;
-        Diligent::RefCntAutoPtr<Diligent::IDeviceContext> m_pImmediateContext;
-        Diligent::RefCntAutoPtr<Diligent::ISwapChain>     m_pSwapChain;
-        Diligent::RefCntAutoPtr<Diligent::IPipelineState> m_pPSO;
+        void CreatePipelineState();
+        void CreateVertexBuffer();
+        void CreateIndexBuffer();
+        void UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height);
+
+        Diligent::RefCntAutoPtr<Diligent::IPipelineState>         m_pPSO;
+        Diligent::RefCntAutoPtr<Diligent::IShaderResourceBinding> m_pSRB;
+
+        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>          m_pDevice;
+        Diligent::RefCntAutoPtr<Diligent::IDeviceContext>         m_pImmediateContext;
+        Diligent::RefCntAutoPtr<Diligent::ISwapChain>             m_pSwapChain;
+
+        Diligent::IEngineFactory* m_pEngineFactory = nullptr;
+        bool m_ConvertPSOutputToGamma = false;
+
+
+        Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeVertexBuffer;
+        Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeIndexBuffer;
+        Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_VSConstants;
+        glm::mat4                                                 m_WorldViewProjMatrix{1.0f};
     };
 }
-
