@@ -38,24 +38,24 @@ public:
         Diligent::ISwapChain*     GetSwapChain() { return m_pSwapChain; }
 
         void Shutdown();
+        void UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, float rotationRadians);
+
+public:
+        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>          m_pDevice;
+        Diligent::RefCntAutoPtr<Diligent::IDeviceContext>         m_pImmediateContext;
+        Diligent::RefCntAutoPtr<Diligent::ISwapChain>             m_pSwapChain;
 
 private:
 
         void CreatePipelineState();
         void CreateVertexBuffer();
         void CreateIndexBuffer();
-        void UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height);
 
         Diligent::RefCntAutoPtr<Diligent::IPipelineState>         m_pPSO;
         Diligent::RefCntAutoPtr<Diligent::IShaderResourceBinding> m_pSRB;
 
-        Diligent::RefCntAutoPtr<Diligent::IRenderDevice>          m_pDevice;
-        Diligent::RefCntAutoPtr<Diligent::IDeviceContext>         m_pImmediateContext;
-        Diligent::RefCntAutoPtr<Diligent::ISwapChain>             m_pSwapChain;
-
         Diligent::IEngineFactory* m_pEngineFactory = nullptr;
         bool m_ConvertPSOutputToGamma = false;
-
 
         Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeVertexBuffer;
         Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeIndexBuffer;

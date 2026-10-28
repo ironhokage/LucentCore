@@ -35,6 +35,8 @@ extern void* GetNSWindowView(GLFWwindow* wnd);
 #endif
 
 #include "Window.h"
+#include "DebugUtilities.hpp"
+#include "Errors.hpp"
 
 #if PLATFORM_LINUX
 #include <GLFW/glfw3native.h>
@@ -46,8 +48,6 @@ namespace LucentCore
 
     Window::~Window()
     {
-        graphics.Shutdown();
-
         if (m_Window) {
             glfwDestroyWindow(m_Window);
             glfwTerminate();
@@ -107,12 +107,14 @@ namespace LucentCore
     }
     void Window::OnKey(GLFWwindow* wnd, int key, int, int state, int){
         auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
-        pSelf -> input.OnKeyEvent(static_cast<Input::Key>(key), static_cast<Input::KeyState>(state));
+        if (pSelf)
+            pSelf->KeyEvent(static_cast<Input::Key>(key), static_cast<Input::KeyState>(state));
     };
 
     void Window::OnMouseButton(GLFWwindow* wnd, int button, int state, int){
         auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
-        pSelf -> input.OnKeyEvent(static_cast<Input::Key>(button), static_cast<Input::KeyState>(state));
+        if (pSelf)
+            pSelf->KeyEvent(static_cast<Input::Key>(button), static_cast<Input::KeyState>(state));
     };
 
     void Window::OnCursorPos(GLFWwindow* wnd, double xPos, double yPos){
@@ -120,8 +122,9 @@ namespace LucentCore
         float yScale = 1;
 
         glfwGetWindowContentScale(wnd, &xScale, &yScale);
-        const auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
-        pSelf -> input.OnMouseEvent(glm::vec2(static_cast<float>(xPos * xScale), static_cast<float>(yPos * yScale)));
+        auto* pSelf = static_cast<Window*>(glfwGetWindowUserPointer(wnd));
+        if (pSelf)
+            pSelf->MouseEvent(glm::vec2(static_cast<float>(xPos * xScale), static_cast<float>(yPos * yScale)));
     };
 
     void Window::OnFramebufferSizeCallback(GLFWwindow *wnd, int w, int h) {
@@ -131,15 +134,12 @@ namespace LucentCore
         pSelf->windowWidth = w;
         pSelf->windowHeight = h;
         
-        // Safely guard against early window setup resizing events before InitRenderDevice executes
-        if (pSelf->graphics.GetSwapChain() != nullptr) {
-            pSelf->graphics.OnResize(wnd, w, h);
-        }
+        pSelf->FramebufferResized(w, h);
     };
 
     void Window::OnMouseWheel(GLFWwindow *wnd, double dx, double dy) {}
 
-    void Window::SetWindowPlatformSpecificHints() 
+    void Window::SetWindowPlatformSpecificHints(bool useOpenGL)
     {
 
 #if PLATFORM_WIN32
@@ -149,7 +149,7 @@ namespace LucentCore
 
 #if PLATFORM_MACOS
         MacOSNativeWindow Window;
-        if (DevType == RENDER_DEVICE_TYPE_GL)
+        if (useOpenGL)
             glfwMakeContextCurrent(m_Window);
         else
         {
@@ -175,69 +175,14 @@ namespace LucentCore
         NativeWindow = Window;
 #endif
         glfwGetFramebufferSize(m_Window, &windowWidth, &windowHeight);
-
-        SCDesc.Width  = static_cast<Diligent::Uint32>(windowWidth);
-        SCDesc.Height = static_cast<Diligent::Uint32>(windowHeight);
     }
 
 
-    void Window::Run() {
-        
-        for(;;)
-        {
-            if (glfwWindowShouldClose(m_Window))
-                break;
-
-            glfwPollEvents();
-            graphics.Render();
-            input.Update();
-        }
-    }
-
-    int GLFWMainWindow(int argc, const char** argv)
-    {
-        // In here we use unique ptr so we have only one window open, a singular unique reference to the window class
-        std::unique_ptr<Window> winMain{CreateGLFWindow()};
-
-        // We first set it as "UNDEFINED" so its default type is api agnostic,
-        // we then select the api we use and the platform supports,
-        // and then set DevType as a specific render device type(Vulkan, DX12, etc)
-        Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;
-
-        if (!winMain->commandLine.ProcessCommandLine(argc, argv, DevType))
-            return -1;
-
-        Diligent::String Title("Lucent Core");
-        switch (DevType)
-        {
-            case Diligent::RENDER_DEVICE_TYPE_D3D12:  Title.append(" (D3D12");    break;
-            case Diligent::RENDER_DEVICE_TYPE_VULKAN: Title.append(" (Vulkan)");  break;
-            case Diligent::RENDER_DEVICE_TYPE_METAL:  Title.append(" (Metal)");   break;
-            default:
-                UNEXPECTED("Unexpected device type");
-        }
-
-        if (!winMain->CreateWindow(Title.c_str()))
-            return -1;
-
+    void Window::PollEvents() const {
         glfwPollEvents();
-
-        winMain->SetWindowPlatformSpecificHints();
-
-        if (!winMain->graphics.InitRenderDevice(DevType, winMain->NativeWindow, winMain->SCDesc))
-            return -1;
-
-        if (!winMain->Initialize())
-            return -1;
-
-        winMain->Run();
-
-        return 0;
-
     }
-}
 
-int main(int argc, const char** argv)
-{
-    return LucentCore::GLFWMainWindow(argc, argv);
+    bool Window::ShouldClose() const {
+        return glfwWindowShouldClose(m_Window) == GLFW_TRUE;
+    }
 }

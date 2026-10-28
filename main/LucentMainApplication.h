@@ -3,31 +3,34 @@
 //
 
 #pragma once
-#include <chrono>
+#include "CommandLine.h"
+#include "GraphicsDevice.h"
+#include "Input.h"
 #include "Window.h"
 
 namespace LucentCore {
 
     class LucentMainApplication final : public Window
     {
-    public:
-
+public:
         LucentMainApplication() = default;
         ~LucentMainApplication() override;
 
-        void KeyEvent(Input::Key key, Input::KeyState state);
+        int Run(int argc, const char** argv);
 
-        void MouseEvent(glm::vec2 pos);
-
-        bool Initialize() override;
+private:
+        bool Initialize();
         void Update(float deltaTime);
+        void KeyEvent(Input::Key key, Input::KeyState state) override;
+        void MouseEvent(glm::vec2 pos) override;
+        void FramebufferResized(int width, int height) override;
 
-        using TClock   = std::chrono::high_resolution_clock;
-        using TSeconds = std::chrono::duration<float>;
-
-        TClock::time_point m_LastUpdate = {};
+        Input input;
+        GraphicsDevice graphics;
+        CommandLine commandLine;
+        Diligent::SwapChainDesc SCDesc;
+        Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;
+        float m_CubeRotationRadians = 0.0f;
     };
 
 } // LucentCore
-
-

@@ -4,13 +4,58 @@
 
 #include "LucentMainApplication.h"
 
+#include <chrono>
+
 namespace LucentCore
 {
-    Window* CreateGLFWindow() {
-        return new LucentMainApplication{};
-    }
+    LucentMainApplication::~LucentMainApplication() {}
 
-    LucentMainApplication::~LucentMainApplication() {
+    int LucentMainApplication::Run(int argc, const char** argv) {
+        if (!commandLine.ProcessCommandLine(argc, argv, DevType))
+            return -1;
+
+        Diligent::String title("Lucent Core");
+        switch (DevType)
+        {
+            case Diligent::RENDER_DEVICE_TYPE_D3D12:  title.append(" (D3D12)"); break;
+            case Diligent::RENDER_DEVICE_TYPE_VULKAN: title.append(" (Vulkan)"); break;
+            case Diligent::RENDER_DEVICE_TYPE_METAL:  title.append(" (Metal)"); break;
+            default:
+                UNEXPECTED("Unexpected device type");
+        }
+
+        if (!CreateWindow(title.c_str()))
+            return -1;
+
+        PollEvents();
+        SetWindowPlatformSpecificHints(DevType);
+
+        SCDesc.Width = static_cast<Diligent::Uint32>(windowWidth);
+        SCDesc.Height = static_cast<Diligent::Uint32>(windowHeight);
+
+        if (!graphics.InitRenderDevice(DevType, NativeWindow, SCDesc))
+            return -1;
+
+        if (!Initialize())
+            return -1;
+
+        using TClock = std::chrono::steady_clock;
+        auto lastUpdate = TClock::now();
+
+        while (!ShouldClose())
+        {
+            PollEvents();
+
+            const auto time = TClock::now();
+            const float deltaTime = std::chrono::duration<float>(time - lastUpdate).count();
+            lastUpdate = time;
+
+            input.Update();
+            Update(deltaTime);
+            graphics.Render();
+        }
+
+        return 0;
     }
 
     bool LucentMainApplication::Initialize() {
@@ -25,18 +70,33 @@ namespace LucentCore
             return false;
         }
     }
+
     void LucentMainApplication::Update(float deltaTime) {
+        const Diligent::SwapChainDesc& swapChainDesc = graphics.GetSwapChain()->GetDesc();
 
-        m_LastUpdate = TClock::now();
-        
-        const auto  time = TClock::now();
-        const float dt   = std::chrono::duration_cast<TSeconds>(time - m_LastUpdate).count();
-        m_LastUpdate     = time;
+        m_CubeRotationRadians += glm::radians(90.0f) * deltaTime;
+
+        graphics.UpdateWorldViewProjMatrix(
+            swapChainDesc.Width, swapChainDesc.Height, m_CubeRotationRadians);
     }
 
-    void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state){
+    void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state) {
+        input.OnKeyEvent(key, state);
     }
+
     void LucentMainApplication::MouseEvent(glm::vec2 pos) {
+        input.OnMouseEvent(pos);
+    }
+
+    void LucentMainApplication::FramebufferResized(int width, int height) {
+        if (graphics.GetSwapChain() != nullptr)
+            graphics.OnResize(GetNativeHandle(), width, height);
     }
 
 } // LucentCore
+
+int main(int argc, const char** argv)
+{
+    LucentCore::LucentMainApplication application;
+    return application.Run(argc, argv);
+}

@@ -17,7 +17,9 @@
 
         LucentCore::GraphicsDevice::GraphicsDevice() = default;
 
-        LucentCore::GraphicsDevice::~GraphicsDevice() {}
+        LucentCore::GraphicsDevice::~GraphicsDevice() {
+            Shutdown();
+        }
 
         bool LucentCore::GraphicsDevice::InitRenderDevice(
             Diligent::RENDER_DEVICE_TYPE DevType, Diligent::NativeWindow &Window,
@@ -257,34 +259,38 @@
     //
     void LucentCore::GraphicsDevice::InitializeRenderPipeline()
     {
-        const Diligent::SwapChainDesc& swapChainDesc = m_pSwapChain->GetDesc();
-        UpdateWorldViewProjMatrix(swapChainDesc.Width, swapChainDesc.Height);
-
         CreatePipelineState();
         CreateVertexBuffer();
         CreateIndexBuffer();
     }
 
-    void LucentCore::GraphicsDevice::UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height)
+    void LucentCore::GraphicsDevice::UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, float rotationRadians)
     {
         if (width == 0 || height == 0)
             return;
-
+        // AspectRatio = width / height accounting for surface pretransform
         const float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
 
+        //
+        // TODO: To modify this function, so we can turn all 3 axes
+
+        glm::vec3 XWorldAxis = {1.0f, 0.0f, 0.0f};
+        glm::vec3 YWorldAxis = {0.0f, 1.0f, 0.0f};
+        glm::vec3 ZWorldAxis = {0.0f, 0.0f, 1.0f};
+
         const glm::mat4 model =
-            glm::rotate(glm::mat4{1.0f}, glm::radians(25.0f), glm::vec3{1.0f, 0.0f, 0.0f}) *
-            glm::rotate(glm::mat4{1.0f}, glm::radians(55.0f), glm::vec3{0.0f, 1.0f, 0.0f}) *
+            glm::rotate(glm::mat4{1.0f}, rotationRadians, XWorldAxis) *
+            glm::rotate(glm::mat4{1.0f}, rotationRadians, YWorldAxis) * 
+            glm::rotate(glm::mat4{1.0f}, rotationRadians, ZWorldAxis) *
             glm::scale(glm::mat4{1.0f}, glm::vec3{0.3f});
 
-        const glm::mat4 view = glm::lookAt(
-            glm::vec3{0.0f, 0.0f, -4.0f},
-            glm::vec3{0.0f, 0.0f, 0.0f},
-            glm::vec3{0.0f, 1.0f, 0.0f});
+        //
+        const glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f));
 
-        const glm::mat4 projection = glm::perspectiveRH_ZO(
-            glm::radians(45.0f), aspectRatio, 0.1f, 100.0f);
+        //
+        const glm::mat4 projection = glm::perspective(glm::radians(45.0f), aspectRatio, 0.1f, 100.0f);
 
+        //
         m_WorldViewProjMatrix = projection * view * model;
     }
 
@@ -314,7 +320,6 @@
         m_pImmediateContext->SetPipelineState(m_pPSO);
         m_pImmediateContext->CommitShaderResources(m_pSRB, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
-
         Diligent::DrawIndexedAttribs DrawAttrs;
         DrawAttrs.IndexType  =  Diligent::VT_UINT32; // Index type
         DrawAttrs.NumIndices = 36;
@@ -323,7 +328,6 @@
         m_pImmediateContext->DrawIndexed(DrawAttrs);
 
         m_pSwapChain->Present();
-    
     }
 
     //
@@ -332,7 +336,7 @@
             const auto width = static_cast<Diligent::Uint32>(w);
             const auto height = static_cast<Diligent::Uint32>(h);
             m_pSwapChain->Resize(width, height);
-            UpdateWorldViewProjMatrix(width, height);
+            UpdateWorldViewProjMatrix(width, height, 0.0f);
         }
     }
 
