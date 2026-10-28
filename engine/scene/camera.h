@@ -1,12 +1,26 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include "GraphicsTypes.h"
 
 namespace LucentCore
 {
     class Camera 
     {
 public:
+
+        struct ProjectionAttribs
+        {
+            glm::float32           NearClipPlane = 1.f;
+            glm::float32           FarClipPlane  = 1000.f;
+            glm::float32           AspectRatio   = 1.f;
+            glm::float32           FOV           = PI_F / 4.f;
+            Diligent::SURFACE_TRANSFORM PreTransform  = Diligent::SURFACE_TRANSFORM_IDENTITY;
+        };
+
+        Camera();
+        virtual ~Camera();
+
         void Update();
         
         void SetRotation(float Yaw, float Pitch);
@@ -15,9 +29,40 @@ public:
         void SetMoveSpeed(float MoveSpeed) { m_fMoveSpeed = MoveSpeed; }
         void SetRotationSpeed(float RotationSpeed) { m_fRotationSpeed = RotationSpeed; }
         void SetPos(const glm::vec3& Pos) { m_Pos = Pos; }
+        float GetCurrentSpeed() const { return m_fCurrentSpeed; }
+
+        const glm::mat4& GetViewMatrix()  const { return m_ViewMatrix;  }
+        const glm::mat4& GetWorldMatrix() const { return m_WorldMatrix; }
+        const glm::mat4& GetProjMatrix()  const { return m_ProjMatrix;  }
+
+
+        glm::vec3 GetWorldRight() const { return glm::vec3(m_ViewMatrix[1][1], m_ViewMatrix[2][1], m_ViewMatrix[3][1]); }
+        glm::vec3 GetWorldUp()    const { return glm::vec3(m_ViewMatrix[1][2], m_ViewMatrix[2][2], m_ViewMatrix[3][2]); }
+        glm::vec3 GetWorldAhead() const { return glm::vec3(m_ViewMatrix[1][3], m_ViewMatrix[2][3], m_ViewMatrix[3][3]); }
+
+        void SetReferenceAxes(const glm::vec3& ReferenceRightAxis, const glm::vec3& ReferenceUpAxis, bool IsRightHanded = false);
+
+        const ProjectionAttribs& GetProjAttribs() { return m_ProjAttribs; }
+        void SetProjAttribs(
+                        glm::float32            NearClipPlane,
+                        glm::float32            FarClipPlane,
+                        glm::float32            AspectRatio,
+                        glm::float32            FOV,
+                        Diligent::SURFACE_TRANSFORM SrfPreTransform);
 
 private:
+
+        ProjectionAttribs m_ProjAttribs;
+        
         glm::vec3 m_Pos;
+
+        glm::vec3 m_ReferenceRightAxis = {1, 0, 0};
+        glm::vec3 m_ReferenceUpAxis    = {0, 1, 0};
+        glm::vec3 m_ReferenceAheadAxis = {0, 0, 1};
+
+        glm::mat4 m_ViewMatrix;
+        glm::mat4 m_WorldMatrix;
+        glm::mat4 m_ProjMatrix;
         float    m_fRotationSpeed = 0.01f;
         float    m_fMoveSpeed     = 1.f;
         float    m_fCurrentSpeed  = 0.f;
