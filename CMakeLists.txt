@@ -37,8 +37,8 @@ add_executable(LucentCore
         engine/shaders/Shader.h
         engine/texture/Texture.cpp
         engine/texture/Texture.h
-        engine/scene/camera.h
-        engine/scene/camera.cpp)
+        engine/scene/Camera.h
+        engine/scene/Camera.cpp)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
@@ -77,6 +77,7 @@ target_include_directories(LucentCore PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/input
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/commands
+        ${CMAKE_CURRENT_SOURCE_DIR}/engine/scene
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/entt/src
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentCore
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentTools

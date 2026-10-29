@@ -1,4 +1,5 @@
 #include "Input.h"
+#include <iostream>
 
 namespace LucentCore
 {
@@ -22,9 +23,16 @@ namespace LucentCore
             m_OnMouse(pos);
     }
 
+    const MouseState & Input::GetMouseState()
+    {
+        return m_MouseState;
+    }
+
     void Input::Update()
     {
-        for (auto it = m_ActiveKeys.begin(); it != m_ActiveKeys.end();)
+        std::vector<ActiveKey>::iterator it;
+
+        for (it = m_ActiveKeys.begin(); it != m_ActiveKeys.end();)
         {
             if (m_OnKey)
                 m_OnKey(it->key, it->state);
@@ -35,6 +43,21 @@ namespace LucentCore
             case KeyState::Press:   it->state = KeyState::Repeat; ++it; break;
             case KeyState::Repeat:  ++it; break;
             }
+
+            std::cout << "Key: " << static_cast<int>(it->key)
+            << " State: " << static_cast<int>(it->state) << '\n';
         }
+    }
+
+    bool Input::IsKeyDown(Key CurrentKey) const
+    {
+       for(const ActiveKey& active : m_ActiveKeys){
+
+            if(active.key == CurrentKey){
+                return active.state == KeyState::Press ||
+                active.state == KeyState::Repeat;
+            }
+       }
+       return false;
     }
 }

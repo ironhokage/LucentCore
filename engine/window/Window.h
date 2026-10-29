@@ -10,7 +10,7 @@ namespace LucentCore
     {
     public:
 
-        Window();
+        Window() ;
         virtual ~Window();
 
         Diligent::NativeWindow  NativeWindow;

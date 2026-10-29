@@ -1,7 +1,10 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include "GraphicsTypes.h"
+#include "Input.h"
 
 namespace LucentCore
 {
@@ -14,14 +17,14 @@ public:
             glm::float32           NearClipPlane = 1.f;
             glm::float32           FarClipPlane  = 1000.f;
             glm::float32           AspectRatio   = 1.f;
-            glm::float32           FOV           = PI_F / 4.f;
+            glm::float32           FOV = glm::quarter_pi<glm::float32>();
             Diligent::SURFACE_TRANSFORM PreTransform  = Diligent::SURFACE_TRANSFORM_IDENTITY;
         };
 
-        Camera();
+        Camera() = default;
         virtual ~Camera();
 
-        void Update();
+        void Update(Input& inputController, float ElapsedTime);
         
         void SetRotation(float Yaw, float Pitch);
         void SetLookAt(const glm::vec3& LookAt);
@@ -49,10 +52,13 @@ public:
                         glm::float32            AspectRatio,
                         glm::float32            FOV,
                         Diligent::SURFACE_TRANSFORM SrfPreTransform);
+        void SetSpeedUpScales(glm::float32 SpeedUpScale, glm::float32 SuperSpeedUpScale);
 
 private:
+        glm::mat4 GetReferenceRotiation() const;
 
         ProjectionAttribs m_ProjAttribs;
+        MouseState m_LastMouseState;
         
         glm::vec3 m_Pos;
 
@@ -63,8 +69,15 @@ private:
         glm::mat4 m_ViewMatrix;
         glm::mat4 m_WorldMatrix;
         glm::mat4 m_ProjMatrix;
+
         float    m_fRotationSpeed = 0.01f;
         float    m_fMoveSpeed     = 1.f;
         float    m_fCurrentSpeed  = 0.f;
+
+        float m_fYawAngle          = 0; // Yaw angle of camera
+        float m_fPitchAngle        = 0; // Pitch angle of camera
+        float m_fSpeedUpScale      = 1.f;
+        float m_fSuperSpeedUpScale = 1.f;
+        float m_fHandness          = 1.f;
     };
 }
