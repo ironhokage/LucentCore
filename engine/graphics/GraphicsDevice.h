@@ -13,7 +13,7 @@
 #include "SwapChain.h"
 #include "NativeWindow.h"
 #include "Shader.h"
-
+#include "Camera.h"
 
 namespace LucentCore
 {
@@ -25,9 +25,11 @@ public:
         virtual ~GraphicsDevice();
 
         Shader shader;
-
+        
         bool InitRenderDevice(Diligent::RENDER_DEVICE_TYPE DevType, Diligent::NativeWindow& Window, Diligent::SwapChainDesc& SCDesc);
         void InitializeRenderPipeline();
+        bool InitializeCamera();
+        Camera& GetCamera() { return m_Camera; }
         void Render();
 
         void OnResize(GLFWwindow* wnd, int w, int h);
@@ -36,9 +38,11 @@ public:
         Diligent::IRenderDevice*  GetDevice() { return m_pDevice; }
         Diligent::IDeviceContext* GetContext() { return m_pImmediateContext; }
         Diligent::ISwapChain*     GetSwapChain() { return m_pSwapChain; }
+        const float& GetAspectRatio()  const { return m_AspectRatio;  }
 
         void Shutdown();
-        void UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, float rotationRadians);
+        void UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, 
+                float rotationRadians);
 
 public:
         Diligent::RefCntAutoPtr<Diligent::IRenderDevice>          m_pDevice;
@@ -61,5 +65,7 @@ private:
         Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeIndexBuffer;
         Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_VSConstants;
         glm::mat4                                                 m_WorldViewProjMatrix{1.0f};
+        float                                                     m_AspectRatio = 0.0f;
+        Camera m_Camera;
     };
 }

@@ -7,6 +7,7 @@
 #include "GraphicsDevice.h"
 #include "Input.h"
 #include "Window.h"
+#include "Camera.h"
 
 namespace LucentCore {
 
@@ -25,8 +26,8 @@ private:
         void MouseEvent(glm::vec2 pos) override;
         void FramebufferResized(int width, int height) override;
 
-        Input input;
-        GraphicsDevice graphics;
+        Input m_Input;
+        GraphicsDevice m_Graphics;
         CommandLine commandLine;
         Diligent::SwapChainDesc SCDesc;
         Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;

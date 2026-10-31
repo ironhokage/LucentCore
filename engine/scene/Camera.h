@@ -38,12 +38,16 @@ public:
         const glm::mat4& GetWorldMatrix() const { return m_WorldMatrix; }
         const glm::mat4& GetProjMatrix()  const { return m_ProjMatrix;  }
 
-
         glm::vec3 GetWorldRight() const { return glm::vec3(m_ViewMatrix[1][1], m_ViewMatrix[2][1], m_ViewMatrix[3][1]); }
         glm::vec3 GetWorldUp()    const { return glm::vec3(m_ViewMatrix[1][2], m_ViewMatrix[2][2], m_ViewMatrix[3][2]); }
         glm::vec3 GetWorldAhead() const { return glm::vec3(m_ViewMatrix[1][3], m_ViewMatrix[2][3], m_ViewMatrix[3][3]); }
 
         void SetReferenceAxes(const glm::vec3& ReferenceRightAxis, const glm::vec3& ReferenceUpAxis, bool IsRightHanded = false);
+
+        void SetHandness(bool IsRightHanded)
+        {
+            m_fHandness = IsRightHanded ? +1.f : -1.f;
+        }
 
         const ProjectionAttribs& GetProjAttribs() { return m_ProjAttribs; }
         void SetProjAttribs(
@@ -59,16 +63,16 @@ private:
 
         ProjectionAttribs m_ProjAttribs;
         MouseState m_LastMouseState;
+
+        glm::mat4 m_ViewMatrix;
+        glm::mat4 m_WorldMatrix;
+        glm::mat4 m_ProjMatrix;
         
         glm::vec3 m_Pos;
 
         glm::vec3 m_ReferenceRightAxis = {1, 0, 0};
         glm::vec3 m_ReferenceUpAxis    = {0, 1, 0};
         glm::vec3 m_ReferenceAheadAxis = {0, 0, 1};
-
-        glm::mat4 m_ViewMatrix;
-        glm::mat4 m_WorldMatrix;
-        glm::mat4 m_ProjMatrix;
 
         float    m_fRotationSpeed = 0.01f;
         float    m_fMoveSpeed     = 1.f;

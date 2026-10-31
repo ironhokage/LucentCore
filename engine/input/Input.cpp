@@ -17,8 +17,11 @@ namespace LucentCore
         m_ActiveKeys.push_back({key, state});
     }
 
-    void Input::OnMouseEvent(glm::vec2 pos) const
+    void Input::OnMouseEvent(glm::vec2 pos)
     {
+        m_MouseState.PosX = pos.x;
+        m_MouseState.PosY = pos.y;
+
         if (m_OnMouse)
             m_OnMouse(pos);
     }
@@ -43,9 +46,6 @@ namespace LucentCore
             case KeyState::Press:   it->state = KeyState::Repeat; ++it; break;
             case KeyState::Repeat:  ++it; break;
             }
-
-            std::cout << "Key: " << static_cast<int>(it->key)
-            << " State: " << static_cast<int>(it->state) << '\n';
         }
     }
 

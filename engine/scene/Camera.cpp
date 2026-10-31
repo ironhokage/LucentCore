@@ -1,5 +1,6 @@
 #include "Camera.h"
 #include "algorithm"
+#include "DebugUtilities.hpp"
 
 namespace LucentCore 
 {
@@ -63,7 +64,7 @@ namespace LucentCore
             float fYawDelta   = MouseDeltaX * m_fRotationSpeed;
             float fPitchDelta = MouseDeltaY * m_fRotationSpeed;
             
-            if (inputController.IsKeyDown(Input::Key::MB_Left))
+            if (inputController.IsKeyDown(Input::Key::MB_Right))
             {
                 m_fYawAngle += fYawDelta * -m_fHandness;
                 m_fPitchAngle += fPitchDelta * -m_fHandness;
@@ -108,6 +109,29 @@ namespace LucentCore
 
     void Camera::SetReferenceAxes(const glm::vec3 &ReferenceRightAxis, const glm::vec3 &ReferenceUpAxis, bool IsRightHanded)
     {
+        m_ReferenceRightAxis = normalize(ReferenceRightAxis);
+        m_ReferenceUpAxis = ReferenceUpAxis - dot(ReferenceUpAxis, m_ReferenceRightAxis) * m_ReferenceRightAxis;
+
+        auto UpLength = length(m_ReferenceUpAxis);
+        constexpr float Epsilon = 1e-5f;
+
+        if(UpLength < Epsilon)
+        {
+            UpLength = Epsilon;
+            LOG_WARNING_MESSAGE("Right and Up axes are collinear");
+        }
+        m_ReferenceUpAxis /= UpLength;
+
+        m_fHandness = IsRightHanded ? 1.0f : -1.0f;
+        m_ReferenceAheadAxis = m_fHandness * cross(m_ReferenceRightAxis, m_ReferenceUpAxis);
+        auto AheadLen        = length(m_ReferenceAheadAxis);
+
+        if (AheadLen < Epsilon)
+        {
+            AheadLen = Epsilon;
+            LOG_WARNING_MESSAGE("Ahead axis is not well defined");
+        }
+        m_ReferenceAheadAxis /= AheadLen;
 
     }
     void Camera::SetLookAt(const glm::vec3 &LookAt)
@@ -148,9 +172,9 @@ namespace LucentCore
             XScale = YScale / AspectRatio;
         }
 
-        glm::mat4 Proj;
-        Proj[1][1] = XScale;
-        Proj[2][2] = YScale;
+        m_ProjMatrix = glm::perspectiveLH_ZO(
+            FOV, AspectRatio, NearClipPlane, FarClipPlane); 
+        
     }
 
     void Camera::SetRotation(float Yaw, float Pitch)

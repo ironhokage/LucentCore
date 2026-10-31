@@ -33,7 +33,7 @@ namespace LucentCore
         SCDesc.Width = static_cast<Diligent::Uint32>(windowWidth);
         SCDesc.Height = static_cast<Diligent::Uint32>(windowHeight);
 
-        if (!graphics.InitRenderDevice(DevType, NativeWindow, SCDesc))
+        if (!m_Graphics.InitRenderDevice(DevType, NativeWindow, SCDesc))
             return -1;
 
         if (!Initialize())
@@ -50,9 +50,9 @@ namespace LucentCore
             const float deltaTime = std::chrono::duration<float>(time - lastUpdate).count();
             lastUpdate = time;
 
-            input.Update();
+            m_Input.Update();
             Update(deltaTime);
-            graphics.Render();
+            m_Graphics.Render();
         }
 
         return 0;
@@ -61,7 +61,10 @@ namespace LucentCore
     bool LucentMainApplication::Initialize() {
         try
         {
-            graphics.InitializeRenderPipeline();
+            m_Graphics.InitializeRenderPipeline();
+            if (!m_Graphics.InitializeCamera())
+                return false;
+                
             return true;
         }
         catch (const std::exception& e) {
@@ -72,25 +75,27 @@ namespace LucentCore
     }
 
     void LucentMainApplication::Update(float deltaTime) {
-        const Diligent::SwapChainDesc& swapChainDesc = graphics.GetSwapChain()->GetDesc();
+
+        auto& camera = m_Graphics.GetCamera();
+        camera.Update(m_Input, deltaTime);
+        const Diligent::SwapChainDesc& swapChainDesc = m_Graphics.GetSwapChain()->GetDesc();
 
         m_CubeRotationRadians += glm::radians(90.0f) * deltaTime;
 
-        graphics.UpdateWorldViewProjMatrix(
+        m_Graphics.UpdateWorldViewProjMatrix(
             swapChainDesc.Width, swapChainDesc.Height, m_CubeRotationRadians);
     }
-
     void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state) {
-        input.OnKeyEvent(key, state);
+        m_Input.OnKeyEvent(key, state);
     }
 
     void LucentMainApplication::MouseEvent(glm::vec2 pos) {
-        input.OnMouseEvent(pos);
+        m_Input.OnMouseEvent(pos);
     }
 
     void LucentMainApplication::FramebufferResized(int width, int height) {
-        if (graphics.GetSwapChain() != nullptr)
-            graphics.OnResize(GetNativeHandle(), width, height);
+        if (m_Graphics.GetSwapChain() != nullptr)
+            m_Graphics.OnResize(GetNativeHandle(), width, height);
     }
 
 } // LucentCore

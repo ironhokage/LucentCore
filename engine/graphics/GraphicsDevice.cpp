@@ -264,12 +264,40 @@
         CreateIndexBuffer();
     }
 
-    void LucentCore::GraphicsDevice::UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, float rotationRadians)
+    bool LucentCore::GraphicsDevice::InitializeCamera()
+    {
+        try
+        {
+            m_Camera.SetPos(glm::vec3(4.0f, 3.0f, 4.0f));
+            m_Camera.SetLookAt(glm::vec3(0.0f));
+
+            m_Camera.SetRotationSpeed(0.005f);
+            m_Camera.SetMoveSpeed(5.f);
+            m_Camera.SetSpeedUpScales(5.f, 10.f);
+
+            return true;
+        }
+        catch(const std::exception& e){
+            std::cerr << "Failed to initialize camera: "
+                      << e.what() << std::endl;
+            return false;
+        }
+    }
+
+    void LucentCore::GraphicsDevice::UpdateWorldViewProjMatrix(Diligent::Uint32 width, Diligent::Uint32 height, 
+        float rotationRadians)
     {
         if (width == 0 || height == 0)
             return;
         // AspectRatio = width / height accounting for surface pretransform
         const float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+
+         m_Camera.SetProjAttribs(
+                0.1f,
+                100.0f,
+                aspectRatio,
+                glm::radians(45.0f),
+                m_pSwapChain->GetDesc().PreTransform);
 
         //
         // TODO: To modify this function, so we can turn all 3 axes
@@ -285,13 +313,7 @@
             glm::scale(glm::mat4{1.0f}, glm::vec3{0.3f});
 
         //
-        const glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f));
-
-        //
-        const glm::mat4 projection = glm::perspective(glm::radians(45.0f), aspectRatio, 0.1f, 100.0f);
-
-        //
-        m_WorldViewProjMatrix = projection * view * model;
+        m_WorldViewProjMatrix = m_Camera.GetProjMatrix() * m_Camera.GetViewMatrix() * model;
     }
 
     //

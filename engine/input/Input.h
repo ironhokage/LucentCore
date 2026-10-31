@@ -56,7 +56,7 @@ namespace LucentCore
 
         // Called by the GLFW callbacks
         void OnKeyEvent(Key key, KeyState state);
-        void OnMouseEvent(glm::vec2 pos) const;
+        void OnMouseEvent(glm::vec2 pos);
         const MouseState& GetMouseState();
 
         void Update();
