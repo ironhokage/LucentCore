@@ -154,27 +154,8 @@ namespace LucentCore
         m_ProjAttribs.FOV           = FOV;
         m_ProjAttribs.PreTransform  = SrfPreTransform;
 
-        float XScale, YScale;
-
-        if (SrfPreTransform == Diligent::SURFACE_TRANSFORM_ROTATE_90 ||
-        SrfPreTransform == Diligent::SURFACE_TRANSFORM_ROTATE_270 ||
-        SrfPreTransform == Diligent::SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_90 ||
-        SrfPreTransform == Diligent::SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_270)
-        {
-            // When the screen is rotated, vertical FOV becomes horizontal FOV
-            XScale = 1.f / std::tan(FOV / 2.f);
-            // Aspect ratio is width/height accounting for pretransform
-            YScale = XScale / AspectRatio;
-        }
-        else
-        {
-            YScale = 1.f / std::tan(FOV / 2.f);
-            XScale = YScale / AspectRatio;
-        }
-
         m_ProjMatrix = glm::perspectiveLH_ZO(
             FOV, AspectRatio, NearClipPlane, FarClipPlane); 
-        
     }
 
     void Camera::SetRotation(float Yaw, float Pitch)
