@@ -4,96 +4,95 @@
 
 namespace LucentCore 
 {
-    Camera::~Camera(){}
+    Camera::~Camera() {}
 
-    void Camera::Update(Input &inputController, float ElapsedTime)
+    void Camera::Update(Input &inputController, float ElapsedTime) {
+    glm::vec3 CamMoveDir = {0.0f, 0.0f, 0.0f};
+
+    // Forward/Backward Camera Movement
+    if (inputController.IsKeyDown(Input::Key::KB_Forward))
+        CamMoveDir.z += 1.0f;
+
+    if (inputController.IsKeyDown(Input::Key::KB_Backward))
+        CamMoveDir.z -= 1.0f;
+
+    // Right/Left Camera Movement
+    if (inputController.IsKeyDown(Input::Key::KB_Left))
+        CamMoveDir.x -= 1.0f;
+
+    if (inputController.IsKeyDown(Input::Key::KB_Right))
+        CamMoveDir.x += 1.0f;
+
+    // Up/Down Camera Movement
+    if (inputController.IsKeyDown(Input::Key::KB_Down))
+        CamMoveDir.y -= 1.0f;
+
+    if (inputController.IsKeyDown(Input::Key::KB_Up))
+        CamMoveDir.y += 1.0f;
+
+    // Normalizing the vector so diagonal movement isn't faster than normal axis
+    // movement
+    auto len = length(CamMoveDir);
+    if (len != 0.0)
+        CamMoveDir /= len;
+
+    bool isSpeedUpScale = inputController.IsKeyDown(Input::Key::KB_ShiftDown);
+    bool isSuperSpeedUpScale =
+        inputController.IsKeyDown(Input::Key::KB_ControlDown);
+
+    CamMoveDir *= m_fMoveSpeed;
+
+    if (isSpeedUpScale)
+        CamMoveDir *= m_fSpeedUpScale;
+    if (isSuperSpeedUpScale)
+        CamMoveDir *= m_fSuperSpeedUpScale;
+
+    m_fCurrentSpeed = length(CamMoveDir);
+
+    glm::vec3 posDelta = CamMoveDir * ElapsedTime;
+
     {
-        glm::vec3 CamMoveDir = {0.0f, 0.0f, 0.0f};
-        
-        // Forward/Backward Camera Movement
-        if(inputController.IsKeyDown(Input::Key::KB_Forward))
-            CamMoveDir.z += 1.0f;
+        const auto &mouseState = inputController.GetMouseState();
 
-        if(inputController.IsKeyDown(Input::Key::KB_Backward))
-            CamMoveDir.z -= 1.0f;
-        
-        // Right/Left Camera Movement
-        if(inputController.IsKeyDown(Input::Key::KB_Left))
-            CamMoveDir.x -= 1.0f;
+        float MouseDeltaX = 0;
+        float MouseDeltaY = 0;
 
-        if(inputController.IsKeyDown(Input::Key::KB_Right))
-            CamMoveDir.x += 1.0f;
-
-        // Up/Down Camera Movement
-        if(inputController.IsKeyDown(Input::Key::KB_Down))
-            CamMoveDir.y -= 1.0f;
-
-        if(inputController.IsKeyDown(Input::Key::KB_Up))
-            CamMoveDir.y += 1.0f;
-        
-        // Normalizing the vector so diagonal movement isn't faster than normal axis movement
-        auto len = length(CamMoveDir);
-        if (len != 0.0)
-            CamMoveDir /= len;
-
-        bool isSpeedUpScale = inputController.IsKeyDown(Input::Key::KB_ShiftDown);
-        bool isSuperSpeedUpScale = inputController.IsKeyDown(Input::Key::KB_ControlDown);
-
-        CamMoveDir *= m_fMoveSpeed;
-
-        if(isSpeedUpScale) CamMoveDir *= m_fSpeedUpScale;
-        if(isSuperSpeedUpScale) CamMoveDir *= m_fSuperSpeedUpScale;
-
-        m_fCurrentSpeed = length(CamMoveDir);
-
-        glm::vec3 posDelta = CamMoveDir * ElapsedTime;
-
-        {
-            const auto& mouseState = inputController.GetMouseState();
-
-            float MouseDeltaX = 0;
-            float MouseDeltaY = 0;
-
-            if (m_LastMouseState.PosX >= 0 && m_LastMouseState.PosY >= 0 && inputController.IsKeyDown(Input::Key::MB_Right)){
-                MouseDeltaX = mouseState.PosX - m_LastMouseState.PosX;
-                MouseDeltaY = mouseState.PosY - m_LastMouseState.PosY;
-            }
-
-            m_LastMouseState = mouseState;
-
-            float fYawDelta   = MouseDeltaX * m_fRotationSpeed;
-            float fPitchDelta = MouseDeltaY * m_fRotationSpeed;
-            
-            if (inputController.IsKeyDown(Input::Key::MB_Right))
-            {
-                m_fYawAngle += fYawDelta * -m_fHandness;
-                m_fPitchAngle += fPitchDelta * -m_fHandness;
-
-                m_fPitchAngle = glm::clamp(
-                    m_fPitchAngle,
-                    -glm::half_pi<glm::float32>(),
-                    +glm::half_pi<glm::float32>());
-            }
+        if (m_LastMouseState.PosX >= 0 && m_LastMouseState.PosY >= 0 &&
+            inputController.IsKeyDown(Input::Key::MB_Right)) {
+        MouseDeltaX = mouseState.PosX - m_LastMouseState.PosX;
+        MouseDeltaY = mouseState.PosY - m_LastMouseState.PosY;
         }
 
-        glm::mat4 ReferenceRotation = GetReferenceRotiation();
+        m_LastMouseState = mouseState;
 
-        glm::mat4 CamRot =
-            glm::rotate(glm::mat4{1.0f}, m_fYawAngle, m_ReferenceUpAxis) *
-            glm::rotate(glm::mat4{1.0f}, m_fPitchAngle, m_ReferenceRightAxis) *
-            ReferenceRotation;
+        float fYawDelta = MouseDeltaX * m_fRotationSpeed;
+        float fPitchDelta = MouseDeltaY * m_fRotationSpeed;
 
-        // Convert camera-local movement to world space.
-        m_Pos += glm::mat3(CamRot) * posDelta;
+        if (inputController.IsKeyDown(Input::Key::MB_Right)) {
+        m_fYawAngle += fYawDelta * -m_fHandness;
+        m_fPitchAngle += fPitchDelta * -m_fHandness;
 
-        glm::mat4 WorldRotation = glm::transpose(CamRot);
+        m_fPitchAngle = glm::clamp(m_fPitchAngle, -glm::half_pi<glm::float32>(),
+                                    +glm::half_pi<glm::float32>());
+        }
+    }
 
-        // Build the view matrix: inverse rotation, then inverse translation.
-        m_ViewMatrix =
-            WorldRotation *
-            glm::translate(glm::mat4{1.0f}, -m_Pos);
+    glm::mat4 ReferenceRotation = GetReferenceRotiation();
 
-        m_WorldMatrix = WorldRotation * glm::translate(glm::mat4{1.0f}, m_Pos);
+    glm::mat4 CamRot =
+        glm::rotate(glm::mat4{1.0f}, m_fYawAngle, m_ReferenceUpAxis) *
+        glm::rotate(glm::mat4{1.0f}, m_fPitchAngle, m_ReferenceRightAxis) *
+        ReferenceRotation;
+
+    // Convert camera-local movement to world space.
+    m_Pos += glm::mat3(CamRot) * posDelta;
+
+    glm::mat4 WorldRotation = glm::transpose(CamRot);
+
+    // Build the view matrix: inverse rotation, then inverse translation.
+    m_ViewMatrix = WorldRotation * glm::translate(glm::mat4{1.0f}, -m_Pos);
+
+    m_WorldMatrix = WorldRotation * glm::translate(glm::mat4{1.0f}, m_Pos);
     }
 
     glm::mat4 Camera::GetReferenceRotiation() const
@@ -169,6 +168,25 @@ namespace LucentCore
         m_fSpeedUpScale      = SpeedUpScale;
         m_fSuperSpeedUpScale = SuperSpeedUpScale;
     }
+
+    bool Camera::Initialize() { 
+    try
+        {
+            SetPos(glm::vec3(4.0f, 3.0f, 4.0f));
+            SetLookAt(glm::vec3(0.0f));
+
+            SetRotationSpeed(0.005f);
+            SetMoveSpeed(5.f);
+            SetSpeedUpScales(5.f, 10.f);
+
+            return true;
+        }
+        catch(const std::exception& e){
+            std::cerr << "Failed to initialize camera: "
+                      << e.what() << std::endl;
+            return false;
+        }
+ }
 
 
 }

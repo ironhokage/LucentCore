@@ -24,6 +24,7 @@ public:
         Camera() = default;
         virtual ~Camera();
 
+        bool Initialize();
         void Update(Input& inputController, float ElapsedTime);
         
         void SetRotation(float Yaw, float Pitch);

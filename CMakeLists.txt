@@ -38,7 +38,9 @@ add_executable(LucentCore
         engine/texture/Texture.cpp
         engine/texture/Texture.h
         engine/scene/Camera.h
-        engine/scene/Camera.cpp)
+        engine/scene/Camera.cpp
+        engine/scene/SceneRenderer.cpp
+        engine/scene/SceneRenderer.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")

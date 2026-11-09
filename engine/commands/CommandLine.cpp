@@ -5,7 +5,7 @@
 #include "../commands/CommandLine.h"
 #include <iostream>
 
-bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE& DevType)
+bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE& DevType )
 {
 #if PLATFORM_LINUX || PLATFORM_MACOS
 #    define _stricmp strcasecmp
@@ -46,7 +46,7 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
         }
         else
         {
-            std::cerr << "Unknown device type. Only the following types are supported: D3D11, D3D12, GL, VK";
+            std::cerr << "Unknown device type. Only the following types are supported: MTL, D3D12, VK";
             return false;
         }
     }
