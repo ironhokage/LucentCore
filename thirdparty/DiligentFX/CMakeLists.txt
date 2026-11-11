@@ -136,9 +136,11 @@ if(DILIGENT_INSTALL_FX)
     install(DIRECTORY    PBR/interface
             DESTINATION  "${CMAKE_INSTALL_INCLUDEDIR}/${DILIGENT_FX_DIR}/PBR"
     )
-    install(DIRECTORY    Radient/interface
+        if (NOT DILIGENT_NO_RADIENT)
+        install(DIRECTORY    Radient/interface
             DESTINATION  "${CMAKE_INSTALL_INCLUDEDIR}/${DILIGENT_FX_DIR}/Radient"
-    )
+        )
+        endif()
     install(DIRECTORY    Shaders
             DESTINATION  "."
             FILES_MATCHING PATTERN "public/*.*"
