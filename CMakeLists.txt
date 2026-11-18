@@ -36,12 +36,12 @@ add_executable(LucentCore
         engine/graphics/GraphicsDevice.h
         engine/shaders/Shader.cpp
         engine/shaders/Shader.h
-        engine/texture/Texture.cpp
-        engine/texture/Texture.h
         engine/scene/Camera.h
         engine/scene/Camera.cpp
         engine/scene/SceneRenderer.cpp
-        engine/scene/SceneRenderer.h)
+        engine/scene/SceneRenderer.h
+        engine/texture/Texture.cpp
+        engine/texture/Texture.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
@@ -70,6 +70,17 @@ file(TO_CMAKE_PATH "${LUCENT_SHADER_OUTPUT_DIR}" LUCENT_SHADER_OUTPUT_DIR)
 target_compile_definitions(LucentCore PRIVATE
         LUCENT_SHADER_DIR="${LUCENT_SHADER_OUTPUT_DIR}")
 
+
+set(LUCENT_TEXTURE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/engine/texture")
+file(MAKE_DIRECTORY "${LUCENT_TEXTURE_OUTPUT_DIR}")
+configure_file(
+        engine/texture/DGLogo.png
+        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo.png"
+        COPYONLY)
+file(TO_CMAKE_PATH "${LUCENT_TEXTURE_OUTPUT_DIR}" LUCENT_TEXTURE_OUTPUT_DIR)
+target_compile_definitions(LucentCore PRIVATE
+        LUCENT_TEXTURE_DIR="${LUCENT_TEXTURE_OUTPUT_DIR}")
+
 if(PLATFORM_MACOS)
     list(APPEND SOURCES engine/MacOSMetalHelper.mm)
 endif()
@@ -81,11 +92,11 @@ target_include_directories(LucentCore PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/scene
+        ${CMAKE_CURRENT_SOURCE_DIR}/engine/texture
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/entt/src
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentCore
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentTools
 )
-
 
 if(WIN32)
     target_link_libraries(LucentCore PRIVATE

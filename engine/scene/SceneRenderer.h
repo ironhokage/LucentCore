@@ -6,26 +6,28 @@
 #include "DeviceContext.h"
 #include "Shader.h"
 #include "GraphicsDevice.h"
+#include "Texture.h" 
 
 namespace LucentCore 
 {
     class SceneRenderer
     {  
 public:
-        SceneRenderer(GraphicsDevice& graphicsDevice) : m_GraphicsDevice(graphicsDevice) {};
+        SceneRenderer(GraphicsDevice& graphicsDevice) : m_GraphicsDevice(graphicsDevice), m_Texture(graphicsDevice) {};
 
         void UpdateWorldViewProjMatrix(
         Diligent::Uint32 width, Diligent::Uint32 height, glm::mat4 projMatrix, glm::mat4 viewMatrix, float rotationRadians);
         
         bool InitializeRenderPipeline();
         Shader& GetShader() { return m_Shader; }
-        float GetAspectRatio() { return aspectRatio; }
         GraphicsDevice& GetGraphicsDevice() { return m_GraphicsDevice; }
+        float GetAspectRatio() { return aspectRatio; }
         void Render();
 
 private:
 
         Shader m_Shader;
+        Texture m_Texture;
         GraphicsDevice& m_GraphicsDevice;
 
         void CreatePipelineState();

@@ -28,8 +28,7 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
 
     //
     PSOCreateInfo.GraphicsPipeline.RasterizerDesc.CullMode =
-        Diligent::CULL_MODE_NONE;
-
+        Diligent::CULL_MODE_BACK;
     //
     PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::True;
 
@@ -97,19 +96,42 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
     //
     Diligent::LayoutElement LayoutElems[] = {
         Diligent::LayoutElement{0, 0, 3, Diligent::VT_FLOAT32, false},
-        Diligent::LayoutElement{1, 0, 4, Diligent::VT_FLOAT32, false}};
+        Diligent::LayoutElement{1, 0, 2, Diligent::VT_FLOAT32, false}};
+
+    //
+    PSOCreateInfo.pVS = pVS;
+    PSOCreateInfo.pPS = pPS;
 
     PSOCreateInfo.GraphicsPipeline.InputLayout.LayoutElements = LayoutElems;
     PSOCreateInfo.GraphicsPipeline.InputLayout.NumElements =
         _countof(LayoutElems);
 
     //
-    PSOCreateInfo.pVS = pVS;
-    PSOCreateInfo.pPS = pPS;
-
-    //
     PSOCreateInfo.PSODesc.ResourceLayout.DefaultVariableType =
         Diligent::SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
+
+    //
+    Diligent::ShaderResourceVariableDesc Vars[] = {
+        {Diligent::SHADER_TYPE_PIXEL, "g_Texture",
+         Diligent::SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE}};
+    
+    //
+    PSOCreateInfo.PSODesc.ResourceLayout.Variables = Vars;
+    PSOCreateInfo.PSODesc.ResourceLayout.NumVariables = _countof(Vars);
+
+    //
+    Diligent::SamplerDesc SamLinearClampDesc
+    {
+        Diligent::FILTER_TYPE_LINEAR, Diligent::FILTER_TYPE_LINEAR, Diligent::FILTER_TYPE_LINEAR, 
+        Diligent::TEXTURE_ADDRESS_CLAMP, Diligent::TEXTURE_ADDRESS_CLAMP, Diligent::TEXTURE_ADDRESS_CLAMP
+    };
+    Diligent::ImmutableSamplerDesc ImtblSamplers[] = 
+    {
+        {Diligent::SHADER_TYPE_PIXEL, "g_Texture", SamLinearClampDesc}
+    };
+    // clang-format on
+    PSOCreateInfo.PSODesc.ResourceLayout.ImmutableSamplers    = ImtblSamplers;
+    PSOCreateInfo.PSODesc.ResourceLayout.NumImmutableSamplers = _countof(ImtblSamplers);
 
     //
     GetGraphicsDevice().GetDevice()->CreateGraphicsPipelineState(PSOCreateInfo,
@@ -124,23 +146,45 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
     }
 
 void LucentCore::SceneRenderer::CreateVertexBuffer() {
+
     struct Vertex
         {
             glm::vec3 pos;
-            glm::vec4 color;
+            glm::vec2 uv;
         };
             
-        constexpr Vertex CubeVerts[8] = 
+        // Duplicate corners per face so each face can use an independent UV square.
+        constexpr Vertex CubeVerts[24] = 
         {
-            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}},
-            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}},
-            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec4{1.0f, 1.0f, 1.0f, 1.0f}},
+            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
+            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
 
-            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec4{1.0f, 1.0f, 0.0f, 1.0f}},
-            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec4{0.0f, 1.0f, 1.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}},
-            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec4{0.2f, 0.2f, 0.2f, 1.f}},
+            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
+
+            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
+            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+
+            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
+            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+
+            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
+            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+
+            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
+            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
+            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
         };
 
         //
@@ -165,10 +209,10 @@ void LucentCore::SceneRenderer::CreateIndexBuffer() {
         {
             2,0,1, 2,3,0,
             4,6,5, 4,7,6,
-            0,7,4, 0,3,7,
-            1,0,4, 1,4,5,
-            1,5,2, 5,6,2,
-            3,6,7, 3,2,6
+            8,11,10, 8,9,11,
+            13,12,14, 13,14,15,
+            16,18,17, 18,19,17,
+            21,22,23, 21,20,22
         };
 
         //
@@ -250,9 +294,14 @@ void LucentCore::SceneRenderer::Render() {
 
 bool LucentCore::SceneRenderer::InitializeRenderPipeline() { 
     try {
+
         CreatePipelineState();
         CreateVertexBuffer();
         CreateIndexBuffer();
+
+        m_Texture.LoadTexture(std::string{LUCENT_TEXTURE_DIR} + "/DGLogo.png");
+        m_pSRB->GetVariableByName(Diligent::SHADER_TYPE_PIXEL, "g_Texture")->Set(m_Texture.GetTextureView());
+
         return true;
     } catch (const std::exception& e) {
         std::cerr << "Failed to initialize render pipeline: "
