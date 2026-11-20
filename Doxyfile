@@ -12,6 +12,7 @@ EXTRACT_ALL            = YES
 WARN_IF_UNDOCUMENTED   = NO
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
+HTML_COLORSTYLE        = DARK
 SOURCE_BROWSER         = YES
 INLINE_SOURCES         = YES
 QUIET                  = YES
