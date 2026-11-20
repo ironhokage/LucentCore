@@ -1,6 +1,7 @@
 PROJECT_NAME           = "LucentCore"
 PROJECT_BRIEF          = "Lucent Engine API Reference"
 OUTPUT_DIRECTORY       = docs/api
+HTML_OUTPUT            = html
 INPUT                  = README.md engine main
 FILE_PATTERNS          = *.h *.hpp *.cpp *.mm *.md
 RECURSIVE              = YES

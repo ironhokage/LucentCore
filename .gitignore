@@ -2,7 +2,6 @@
 build/
 out/
 cmake-build-*/
-/docs/api/
 
 # ── CMake artifacts ──────────────────────────
 CMakeLists.txt.user
