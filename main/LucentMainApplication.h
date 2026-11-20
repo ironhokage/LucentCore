@@ -12,12 +12,18 @@
 
 namespace LucentCore {
 
+    /** Top-level application that owns the window, renderer, camera, and input. */
     class LucentMainApplication final : public Window
     {
 public:
         LucentMainApplication() = default;
         ~LucentMainApplication() override;
 
+        /** Initializes and runs the application event/render loop.
+         * @param argc Argument count from main.
+         * @param argv Argument values from main.
+         * @return Process exit status.
+         */
         int Run(int argc, const char** argv);
 
 private:

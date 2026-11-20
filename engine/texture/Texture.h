@@ -9,17 +9,19 @@
 
 namespace LucentCore
 {
+    /** Loads a GPU texture and exposes its shader-resource view. */
     class Texture
     {
 public:
         Texture(GraphicsDevice &device);
         virtual ~Texture() = default;
 
-        // Load a texture from a file path, we use a string to represent the path to
-        // the texture file. The texture will be loaded into the GPU and a shader
-        // resource view will be created for it. Its of type const std::string& to
-        // avoid unnecessary copies of the string.
+        /** Loads an image file as an sRGB GPU texture.
+         * Errors are written to standard error; a failed load leaves no usable view.
+         * @param texturePath Path to the image file.
+         */
         void LoadTexture(const std::string &texturePath);
+        /** @return The texture's shader-resource view, or null if loading failed. */
         Diligent::ITextureView* GetTextureView() { return m_TextureSRV; }
 
         //  void Bind(

@@ -8,16 +8,22 @@
 
 namespace LucentCore
 {
+    /** Cursor position and scroll-wheel movement reported by the window system. */
     struct MouseState 
     {
+        /** Cursor x coordinate; initialized to -1 until received. */
         glm::float32        PosX   = -1;
+        /** Cursor y coordinate; initialized to -1 until received. */
         glm::float32        PosY   = -1;
+        /** Reserved for wheel input; currently remains zero. */
         glm::float32        WheelDelta = 0;
     };
 
+    /** Stores input state and dispatches key and mouse callbacks. */
     class Input
     {
     public:
+        /** Keyboard and mouse buttons recognized by the application. */
         enum class Key
         {
 
@@ -41,6 +47,7 @@ namespace LucentCore
             KB_ControlDown = GLFW_KEY_LEFT_CONTROL
         };
 
+        /** State transitions reported for a key or mouse button. */
         enum class KeyState
         {
             Release = GLFW_RELEASE,
@@ -48,18 +55,27 @@ namespace LucentCore
             Repeat  = GLFW_REPEAT,
         };
 
+        /** Callback invoked during Update for active key events. */
         using KeyHandler   = std::function<void(Key, KeyState)>;
+        /** Callback invoked when cursor position changes. */
         using MouseHandler = std::function<void(glm::vec2)>;
 
+        /** Replaces the callback used to report key state changes. */
         void SetKeyHandler(KeyHandler h)     { m_OnKey   = std::move(h); }
+        /** Replaces the callback used to report cursor movement. */
         void SetMouseHandler(MouseHandler h) { m_OnMouse = std::move(h); }
 
         // Called by the GLFW callbacks
+        /** Records a key transition for dispatch on the next Update call. */
         void OnKeyEvent(Key key, KeyState state);
+        /** Records a cursor position and immediately dispatches the mouse handler. */
         void OnMouseEvent(glm::vec2 pos);
+        /** @return The latest cursor position and wheel state. */
         const MouseState& GetMouseState();
 
+        /** Dispatches queued key events and advances pressed keys to Repeat. */
         void Update();
+        /** @return True while the key is pressed or repeating. */
         bool IsKeyDown(Key Key) const;
 
     private:
