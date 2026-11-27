@@ -9,12 +9,14 @@ cbuffer Constants
 struct VSInput
 {
     float3 Pos : ATTRIB0;
-    float2 UV  : ATTRIB1;
+    float3 Normal : ATTRIB1;
+    float2 UV : ATTRIB2;    
 };
 
 struct PSInput 
 { 
     float4 Pos : SV_POSITION; 
+    float3 Normal : TEX_COORD; 
     float2 UV  : TEX_COORD; 
 };
 

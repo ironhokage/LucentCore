@@ -205,7 +205,7 @@ void LucentCore::SceneRenderer::CreateVertexBuffer() {
         GetGraphicsDevice().GetDevice()->CreateBuffer(VertBuffDesc, &VBData, &m_CubeVertexBuffer);
 }
 void LucentCore::SceneRenderer::CreateIndexBuffer() {
-     constexpr Diligent::Uint32 Indices[] =
+        constexpr Diligent::Uint32 Indices[] =
         {
             2,0,1, 2,3,0,
             4,6,5, 4,7,6,

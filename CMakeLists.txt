@@ -41,7 +41,11 @@ add_executable(LucentCore
         engine/scene/SceneRenderer.cpp
         engine/scene/SceneRenderer.h
         engine/texture/Texture.cpp
-        engine/texture/Texture.h)
+        engine/texture/Texture.h
+        engine/mesh/BasicMeshPrimitives.h
+        engine/mesh/BasicMeshPrimitives.cpp
+        engine/mesh/Mesh.cpp
+        engine/mesh/Mesh.h)
 
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
