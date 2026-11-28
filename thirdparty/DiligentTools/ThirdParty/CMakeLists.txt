@@ -29,6 +29,8 @@ endif()
 
 if (NOT TARGET ZLIB::ZLIB)
     include(zlib.cmake)
+    # libpng runs a standalone preprocessor and needs both zlib.h and the generated zconf.h.
+    set(ZLIB_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/zlib;${CMAKE_CURRENT_BINARY_DIR}")
     install(FILES zlib/README DESTINATION ${LICENSE_INSTALL_PATH} RENAME zlib-readme.txt)
     list(APPEND THIRD_PARTY_TARGETS ZLib)
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
