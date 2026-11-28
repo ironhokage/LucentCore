@@ -4,8 +4,10 @@ project(ZLib C)
 
 set(ZLIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/zlib)
 
-# zlib ships zconf.h.in; generate the header expected by zlib.h in the build tree.
-configure_file(${ZLIB_DIR}/zconf.h.in ${CMAKE_CURRENT_BINARY_DIR}/zconf.h COPYONLY)
+# zlib.h includes zconf.h with quotes, so generate it beside zlib.h where the
+# compiler's first include lookup will find it (including libpng's standalone
+# preprocessing step, which does not inherit target include directories).
+configure_file(${ZLIB_DIR}/zconf.h.in ${ZLIB_DIR}/zconf.h COPYONLY)
 
 set(ZLIB_SOURCE 
     ${ZLIB_DIR}/adler32.c
