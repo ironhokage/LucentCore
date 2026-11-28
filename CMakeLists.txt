@@ -36,6 +36,13 @@ set(FETCHCONTENT_QUIET ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# libpng generates a configuration source with a standalone compiler invocation.
+# Make zlib's generated zconf.h discoverable there as well as in normal targets.
+set(ZLIB_INCLUDE_DIRS
+        "${CMAKE_BINARY_DIR}/thirdparty/DiligentTools/ThirdParty/zlib"
+        "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentTools/ThirdParty/zlib"
+        CACHE STRING "zlib include directories for bundled libpng" FORCE)
+
 add_subdirectory(thirdparty/DiligentCore)
 add_subdirectory(thirdparty/DiligentTools)
 add_subdirectory(thirdparty/DiligentFX)
