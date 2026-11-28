@@ -4,6 +4,9 @@ project(ZLib C)
 
 set(ZLIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/zlib)
 
+# zlib ships zconf.h.in; generate the header expected by zlib.h in the build tree.
+configure_file(${ZLIB_DIR}/zconf.h.in ${CMAKE_CURRENT_BINARY_DIR}/zconf.h COPYONLY)
+
 set(ZLIB_SOURCE 
     ${ZLIB_DIR}/adler32.c
     ${ZLIB_DIR}/compress.c
@@ -59,9 +62,10 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 
-target_include_directories(ZLib PUBLIC ${ZLIB_DIR})
+target_include_directories(ZLib PUBLIC ${ZLIB_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 
 set(ZLIB_INCLUDE_DIR "${ZLIB_DIR}" CACHE INTERNAL "ZLib include directory")
+set(ZLIB_INCLUDE_DIRS "${ZLIB_DIR};${CMAKE_CURRENT_BINARY_DIR}")
 set(ZLIB_LIBRARY ZLib CACHE INTERNAL "ZLib library")
 
 source_group("src" FILES ${ZLIB_SOURCE})
