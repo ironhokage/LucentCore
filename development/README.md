@@ -12,7 +12,7 @@ It is both a personal engineering notebook and a public-facing technical knowled
 | Area | What belongs here |
 | --- | --- |
 | [Learning](learning/README.md) | Concepts, notes, research, resources, questions, and experiments |
-| [Project](project/README.md) | Architecture, design decisions, systems, examples, and roadmap |
+| [Project](project/README.md) | Architecture, design decisions, systems, and examples |
 | [Templates](templates/README.md) | Reusable formats for notes, resources, and troubleshooting records |
 
 ## How to use the learning notes

@@ -43,4 +43,4 @@ The CMake configuration includes DiligentCore, DiligentTools, DiligentFX, GLFW, 
 - `Mesh` can create GPU vertex and index buffers, but `SceneRenderer` still uses its own hardcoded cube buffers and draw count.
 - The architecture is still small and direct; resource management, scene representation, asset loading, and broader renderer responsibilities will need clearer boundaries as the engine grows.
 
-Use the [systems inventory](../systems/README.md) to track subsystem maturity and the [roadmap](../roadmap/README.md) for planned work.
+Use the [systems inventory](../systems/README.md) to track subsystem maturity. Track upcoming work in GitHub Issues or Projects.
