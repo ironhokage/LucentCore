@@ -21,7 +21,10 @@ add_subdirectory(thirdparty/DiligentTools)
 add_subdirectory(thirdparty/DiligentFX)
 add_subdirectory(thirdparty/JoltPhysics/Build)
 add_subdirectory(thirdparty/glm)
-add_subdirectory(thirdparty/glfw)
+
+# GLFW is an external development dependency. It is not present as a
+# top-level vendored directory in this repository.
+find_package(glfw3 CONFIG REQUIRED)
 
 add_executable(LucentCore
         main/LucentMainApplication.cpp
@@ -47,8 +50,10 @@ add_executable(LucentCore
         engine/mesh/Mesh.cpp
         engine/mesh/Mesh.h)
 
-
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++")
+if(APPLE)
+    enable_language(OBJCXX)
+    target_sources(LucentCore PRIVATE engine/MacOSMetalHelper.mm)
+endif()
 
 target_link_libraries(LucentCore PRIVATE
         Jolt
@@ -74,7 +79,6 @@ file(TO_CMAKE_PATH "${LUCENT_SHADER_OUTPUT_DIR}" LUCENT_SHADER_OUTPUT_DIR)
 target_compile_definitions(LucentCore PRIVATE
         LUCENT_SHADER_DIR="${LUCENT_SHADER_OUTPUT_DIR}")
 
-
 set(LUCENT_TEXTURE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/engine/texture")
 file(MAKE_DIRECTORY "${LUCENT_TEXTURE_OUTPUT_DIR}")
 configure_file(
@@ -84,10 +88,6 @@ configure_file(
 file(TO_CMAKE_PATH "${LUCENT_TEXTURE_OUTPUT_DIR}" LUCENT_TEXTURE_OUTPUT_DIR)
 target_compile_definitions(LucentCore PRIVATE
         LUCENT_TEXTURE_DIR="${LUCENT_TEXTURE_OUTPUT_DIR}")
-
-if(PLATFORM_MACOS)
-    list(APPEND SOURCES engine/MacOSMetalHelper.mm)
-endif()
 
 target_include_directories(LucentCore PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/graphics
@@ -110,11 +110,11 @@ if(WIN32)
 elseif(UNIX AND NOT APPLE)
     target_link_libraries(LucentCore PRIVATE
             Diligent-LinuxPlatform
-            Diligent-GraphicsEngineVk-shared     # Vulkan
+            Diligent-GraphicsEngineVk-shared
     )
 elseif(APPLE)
     target_link_libraries(LucentCore PRIVATE
             Diligent-OSXPlatform
-            Diligent-GraphicsEngineMetal-shared  # Metal
+            Diligent-GraphicsEngineMetal-shared
     )
 endif()
