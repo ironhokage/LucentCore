@@ -6,6 +6,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(OpenGL_GL_PREFERENCE "GLVND")
 cmake_policy(SET CMP0072 NEW)
 
+# DiligentTools' Linux NativeApp target links OpenGL::GL and OpenGL::GLX.
+# Request the GLVND components here so both imported targets exist before
+# DiligentTools is added as a subdirectory.
+if(UNIX AND NOT APPLE)
+    find_package(OpenGL REQUIRED COMPONENTS OpenGL GLX)
+endif()
+
 set(DILIGENT_USE_HLSL ON CACHE BOOL "Enable HLSL support" FORCE)
 
 set(ENABLE_HLSL ON CACHE BOOL "" FORCE)
