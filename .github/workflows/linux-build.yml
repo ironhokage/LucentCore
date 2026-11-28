@@ -1,0 +1,76 @@
+name: Linux Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Ubuntu 24.04 / Clang 18 / Vulkan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            ninja-build \
+            pkg-config \
+            python3 \
+            python3-venv \
+            libglfw3-dev \
+            libvulkan-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxkbcommon-dev \
+            libxcb1-dev \
+            libxcb-randr0-dev \
+            libxcb-xinerama0-dev \
+            libxcb-xfixes0-dev \
+            libxext-dev \
+            libxxf86vm-dev \
+            libgl-dev \
+            libgl1-mesa-dev \
+            mesa-common-dev
+
+      - name: Install CMake
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/cmake-venv"
+          "${RUNNER_TEMP}/cmake-venv/bin/python" -m pip install --upgrade pip
+          "${RUNNER_TEMP}/cmake-venv/bin/python" -m pip install cmake==4.4.5
+          echo "${RUNNER_TEMP}/cmake-venv/bin" >> "${GITHUB_PATH}"
+
+      - name: Configure
+        env:
+          CC: clang-18
+          CXX: clang++-18
+        run: |
+          cmake --version
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_CXX_COMPILER=clang++-18
+
+      - name: Build
+        run: cmake --build build --parallel 2
