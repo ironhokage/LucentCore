@@ -64,7 +64,7 @@ The executable location can differ for multi-configuration generators and platfo
 | `engine/` | Engine systems and rendering implementation |
 | `main/` | Application entry point and main-loop orchestration |
 | `thirdparty/` | Third-party dependencies |
-| `development/` | Learning notes, research, experiments, architecture, decisions, and roadmaps |
+| `development/` | Learning notes, research, experiments, architecture, decisions, and systems |
 
 The `development/` directory is both a record of the project's learning process and a resource for people who want to understand the concepts behind the engine. Start at the [Development documentation](development/README.md).
 
