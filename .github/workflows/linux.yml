@@ -39,7 +39,7 @@ jobs:
             libxkbcommon-dev \
             libwayland-dev \
             libwayland-bin \
-            libwayland-protocols
+            wayland-protocols
 
       - name: Install CMake 4.2+
         run: python3 -m pip install --user --break-system-packages 'cmake>=4.2'
