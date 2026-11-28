@@ -26,9 +26,6 @@
 #ifdef GetObject
 #    undef GetObject
 #endif
-#ifdef CreateWindow
-#    undef CreateWindow
-#endif
 
 #if PLATFORM_MACOS
 extern void* GetNSWindowView(GLFWwindow* wnd);
@@ -40,6 +37,12 @@ extern void* GetNSWindowView(GLFWwindow* wnd);
 
 #if PLATFORM_WIN32 || PLATFORM_LINUX
 #include <GLFW/glfw3native.h>
+#endif
+
+// Windows headers can define CreateWindow as a macro.
+// Undefine it after includes so it cannot collide with Window::CreateWindow.
+#ifdef CreateWindow
+#    undef CreateWindow
 #endif
 
 namespace LucentCore
