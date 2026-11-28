@@ -29,6 +29,9 @@ jobs:
             python3-pip \
             libglfw3-dev \
             libvulkan-dev \
+            libglx-dev \
+            libgl-dev \
+            libgl1-mesa-dev \
             mesa-vulkan-drivers \
             libx11-dev \
             libxext-dev \
