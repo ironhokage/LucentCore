@@ -96,4 +96,4 @@ When adding a feature, try to document the important design decisions and concep
 
 ## License
 
-See [LICENSE](LICENSE) and [LICENSE.md](LICENSE.md) for the repository's license information.
+See [LICENSE](LICENSE) for the repository's license terms.
