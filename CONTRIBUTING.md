@@ -11,7 +11,7 @@ Thank you for taking an interest in LucentCore. The project is under active deve
 
 ## Development setup
 
-Read the build requirements and configure instructions in [README.md](README.md). The project currently uses CMake, C++26, vendored Diligent Engine components, and a system-installed GLFW 3 CMake package.
+Read the build requirements and configure instructions in [README.md](README.md). The project currently uses CMake, C++23, vendored Diligent Engine components, and a system-installed GLFW 3 CMake package.
 
 ## Documentation contributions
 
