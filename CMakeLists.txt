@@ -18,6 +18,14 @@ set(DILIGENT_USE_HLSL ON CACHE BOOL "Enable HLSL support" FORCE)
 set(ENABLE_HLSL ON CACHE BOOL "" FORCE)
 set(DILIGENT_NO_RADIENT ON CACHE BOOL "Do not build Radient" FORCE)
 
+# LucentCore does not currently use Jolt's optional GPU ComputeSystem backends.
+# Keep Jolt's standard physics library and CPU ComputeSystem backend, but avoid
+# requiring DXC/Vulkan SDK/Metal shader tooling for unused GPU backends.
+set(JPH_USE_DX12 OFF CACHE BOOL "Disable Jolt DirectX 12 compute backend" FORCE)
+set(JPH_USE_VK OFF CACHE BOOL "Disable Jolt Vulkan compute backend" FORCE)
+set(JPH_USE_MTL OFF CACHE BOOL "Disable Jolt Metal compute backend" FORCE)
+set(JPH_USE_CPU_COMPUTE ON CACHE BOOL "Enable Jolt CPU compute backend" FORCE)
+
 set(FETCHCONTENT_QUIET ON)
 
 set(CMAKE_CXX_STANDARD 26)
