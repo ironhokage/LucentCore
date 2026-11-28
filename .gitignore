@@ -1,11 +1,11 @@
-# ── Build output ─────────────────────────────
-build/
-out/
-cmake-build-*/
-/docs/api/
+# Build output
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+docs/api/
 
-# ── CMake artifacts ──────────────────────────
-CMakeLists.txt.user
+# CMake-generated files
 CMakeCache.txt
 CMakeFiles/
 CMakeScripts/
@@ -18,21 +18,14 @@ CTestTestfile.cmake
 _deps/
 CMakeUserPresets.json
 
-# ── Third-party dependencies (fetched by CMake) ──
-thirdparty/
-
-# ── Editors / IDEs ───────────────────────────
-.vscode/
+# IDE-local state
 .idea/
-.cache/
+*.user
+*.suo
 *.swp
+*.swo
+.cache/
 
-# ── Compiled binaries ────────────────────────
-*.o
-*.a
-*.so
-*.dylib
-
-# ── OS cruft ─────────────────────────────────
+# OS metadata
 .DS_Store
 Thumbs.db

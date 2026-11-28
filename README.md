@@ -20,9 +20,9 @@ Mesh primitive generation and integration of the reusable mesh path into scene r
 
 ## Technology
 
-The project is configured with **C++26**, **CMake**, **Diligent Engine**, **GLFW**, **GLM**, **Jolt Physics**, **DiligentTools**, and **DiligentFX**. The CMake configuration also includes an EnTT include path.
+The project uses **C++26**, **CMake**, **Diligent Engine**, **GLFW 3**, **GLM**, and **Jolt Physics**. DiligentTools and DiligentFX are also built from the vendored dependency tree; EnTT headers are present in the dependency tree.
 
-The available graphics backend depends on the platform and the backend support compiled into the build. The command-line selector accepts:
+The graphics backend is selected at build time for the target platform. The command-line selector accepts the backend compiled into that build:
 
 | Option | Backend |
 | --- | --- |
@@ -30,7 +30,7 @@ The available graphics backend depends on the platform and the backend support c
 | `--mode D3D12` or `-m D3D12` | Direct3D 12 |
 | `--mode MTL` or `-m MTL` | Metal |
 
-Unsupported backends are rejected by the application.
+The current CMake configuration links Vulkan on Linux, Direct3D 12 on Windows, and Metal on macOS. A command-line option cannot enable a backend that was not built into the executable.
 
 ## Build
 
@@ -38,7 +38,10 @@ Unsupported backends are rejected by the application.
 
 - CMake 4.2 or newer.
 - A C++ compiler with C++26 support.
-- The platform SDKs, graphics drivers, and development dependencies required by the selected Diligent Engine backend.
+- GLFW 3 development files with a CMake package configuration.
+- The platform SDKs and graphics-driver development dependencies required by the selected Diligent Engine backend. Linux Vulkan builds require the Vulkan development environment.
+
+The core dependencies other than GLFW are kept under `thirdparty/`. GLFW is found as a system package using CMake's `glfw3` config package.
 
 ### Configure and compile
 
@@ -49,7 +52,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
-Run the executable with a backend supported by your build. For a single-configuration Linux build, for example:
+Run the executable with the backend supported by your build. For a single-configuration Linux build, for example:
 
 ```sh
 ./build/LucentCore --mode VK
@@ -57,14 +60,16 @@ Run the executable with a backend supported by your build. For a single-configur
 
 The executable location can differ for multi-configuration generators and platform-specific builds. Consult the CMake output if it is not at the example path.
 
+If CMake cannot locate GLFW, install the GLFW 3 development package for your operating system or provide its CMake package directory through `CMAKE_PREFIX_PATH`.
+
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `engine/` | Engine systems and rendering implementation |
 | `main/` | Application entry point and main-loop orchestration |
-| `thirdparty/` | Third-party dependencies |
-| `development/` | Learning notes, research, experiments, architecture, decisions, and systems |
+| `thirdparty/` | Vendored third-party dependencies and their license files |
+| `development/` | Learning notes, research, experiments, architecture, decisions, and system documentation |
 
 The `development/` directory is both a record of the project's learning process and a resource for people who want to understand the concepts behind the engine. Start at the [Development documentation](development/README.md).
 
@@ -88,12 +93,12 @@ Doxygen writes the HTML output to `docs/api/html/`. Open `docs/api/html/index.ht
 
 To inspect or customize the configuration, edit `Doxyfile`. The [Doxygen manual](https://www.doxygen.nl/manual/) documents its configuration and markup.
 
-## Learning and contributing
+## Contributing and learning
 
 LucentCore is being developed as a learning project as well as an engine. The development notes aim to explain the underlying ideas in plain language, connect them to the implementation, record experiments and mistakes, and leave useful paths for future readers.
 
-When adding a feature, try to document the important design decisions and concepts alongside the code. See the [development guide](development/README.md) for the documentation structure and suggested workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines, and the [development guide](development/README.md) for the documentation structure and suggested learning workflow.
 
-## License
+## Licensing
 
-See [LICENSE](LICENSE) for the repository's license terms.
+LucentCore is distributed under the MIT License; see [LICENSE](LICENSE). Third-party dependencies retain their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license files preserved in each dependency directory.
