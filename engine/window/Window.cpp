@@ -38,7 +38,7 @@ extern void* GetNSWindowView(GLFWwindow* wnd);
 #include "DebugUtilities.hpp"
 #include "Errors.hpp"
 
-#if PLATFORM_LINUX
+#if PLATFORM_WIN32 || PLATFORM_LINUX
 #include <GLFW/glfw3native.h>
 #endif
 
@@ -143,7 +143,7 @@ namespace LucentCore
     {
 
 #if PLATFORM_WIN32
-        Win32NativeWindow Window{glfwGetWin32Window(m_Window)};
+        Diligent::Win32NativeWindow Window{glfwGetWin32Window(m_Window)};
         NativeWindow = Window;
 #endif
 
