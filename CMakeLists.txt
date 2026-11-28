@@ -26,6 +26,11 @@ set(JPH_USE_VK OFF CACHE BOOL "Disable Jolt Vulkan compute backend" FORCE)
 set(JPH_USE_MTL OFF CACHE BOOL "Disable Jolt Metal compute backend" FORCE)
 set(JPH_USE_CPU_COMPUTE ON CACHE BOOL "Enable Jolt CPU compute backend" FORCE)
 
+# Use the dynamic MSVC runtime to match the application and vcpkg dependencies.
+if(WIN32)
+    set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF CACHE BOOL "Use the dynamic MSVC runtime" FORCE)
+endif()
+
 set(FETCHCONTENT_QUIET ON)
 
 set(CMAKE_CXX_STANDARD 26)
