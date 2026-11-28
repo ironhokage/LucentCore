@@ -2,7 +2,8 @@
 
 **The engine foundation for Lucent Engine and the Wolframe suite.**
 
-[![Linux Build](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml)\n[![Windows Build](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml)
+[![Linux Build](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml)
+[![Windows Build](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml)
 
 LucentCore is an early-stage C++ engine project focused on building a reusable foundation for real-time rendering and simulation-oriented applications. The goal is to understand and develop the systems underneath an engine: platform and input handling, graphics, resources, scene representation, and eventually higher-level tools.
 
