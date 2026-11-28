@@ -2,7 +2,7 @@
 
 **The engine foundation for Lucent Engine and the Wolframe suite.**
 
-[![Linux Build](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml)
+[![Linux Build](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/linux.yml)\n[![Windows Build](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ironhokage/LucentCore/actions/workflows/windows.yml)
 
 LucentCore is an early-stage C++ engine project focused on building a reusable foundation for real-time rendering and simulation-oriented applications. The goal is to understand and develop the systems underneath an engine: platform and input handling, graphics, resources, scene representation, and eventually higher-level tools.
 
@@ -22,7 +22,7 @@ Mesh primitive generation and integration of the reusable mesh path into scene r
 
 ## Technology
 
-The project uses **C++26**, **CMake**, **Diligent Engine**, **GLFW 3**, **GLM**, and **Jolt Physics**. DiligentTools and DiligentFX are also built from the vendored dependency tree; EnTT headers are present in the dependency tree.
+The project uses **C++23**, **CMake**, **Diligent Engine**, **GLFW 3**, **GLM**, and **Jolt Physics**. DiligentTools and DiligentFX are also built from the vendored dependency tree; EnTT headers are present in the dependency tree.
 
 The graphics backend is selected at build time for the target platform. The command-line selector accepts the backend compiled into that build:
 
@@ -39,7 +39,7 @@ The current CMake configuration links Vulkan on Linux, Direct3D 12 on Windows, a
 ### Requirements
 
 - CMake 4.2 or newer.
-- A C++ compiler with C++26 support.
+- A C++ compiler with C++23 support.
 - GLFW 3 development files with a CMake package configuration.
 - The platform SDKs and graphics-driver development dependencies required by the selected Diligent Engine backend. Linux Vulkan builds require the Vulkan development environment.
 
