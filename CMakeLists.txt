@@ -42,9 +42,23 @@ add_subdirectory(thirdparty/DiligentFX)
 add_subdirectory(thirdparty/JoltPhysics/Build)
 add_subdirectory(thirdparty/glm)
 
-# GLFW is an external development dependency. It is not present as a
-# top-level vendored directory in this repository.
-find_package(glfw3 CONFIG REQUIRED)
+# Use system/vcpkg GLFW if available; otherwise fetch and build GLFW 3.4 automatically
+find_package(glfw3 CONFIG QUIET)
+if(NOT glfw3_FOUND)
+    include(FetchContent)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+        glfw
+        GIT_REPOSITORY https://github.com
+        GIT_TAG 3.4
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(glfw)
+endif()
+
 
 add_executable(LucentCore
         main/LucentMainApplication.cpp

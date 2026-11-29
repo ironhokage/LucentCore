@@ -1,23 +1,6 @@
 {
-    "clangd.arguments": [
-        "--compile-commands-dir=${workspaceFolder}/build",
-        "--background-index",
-        "--header-insertion=never"
-    ],
-    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
-    "cmake.configureArgs": [
-        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-        "-DCMAKE_BUILD_TYPE=Debug"
-    ],
-    "files.watcherExclude": {
-        "**/build/**": true,
-        "**/cmake-build-*/**": true,
-        "**/thirdparty/**": true
-    },
-    "search.exclude": {
-        "**/build/**": true,
-        "**/cmake-build-*/**": true,
-        "**/thirdparty/**": true,
-        "**/thirdparty/DiligentCore/ThirdParty/SPIRV-Tools/utils/vscode": true
-    }
+  "cmake.configureArgs": [
+    "-DCMAKE_PREFIX_PATH=/home/deck/.local",
+    "-Dglfw3_DIR=/home/deck/.local/lib64/cmake/glfw3"
+  ]
 }
