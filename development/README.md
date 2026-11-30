@@ -13,6 +13,7 @@ It is both a personal engineering notebook and a public-facing technical knowled
 | --- | --- |
 | [Learning](learning/README.md) | Concepts, notes, research, resources, questions, and experiments |
 | [Project](project/README.md) | Architecture, design decisions, systems, and examples |
+| [LDSL](LDSL/README.md) | LDSL planning, learning notes, and resource index |
 | [Templates](templates/README.md) | Reusable formats for notes, resources, and troubleshooting records |
 
 ## How to use the learning notes
