@@ -1,29 +1,36 @@
-# LDSL Learning Resources
+# LDSL Language-Making Resources
 
-A starter list, not a required curriculum. Since LDSL's exact purpose is still to be defined, begin with language fundamentals and use specialized references only if they fit the eventual design.
+A starter list for learning how to design and implement a small language. These are references, not a checklist to complete. Start with one main resource and use the others when a specific question comes up.
 
-## Start with language fundamentals
+## Recommended starting path
 
-- [Crafting Interpreters](https://craftinginterpreters.com/): practical introduction to language design, lexing, parsing, and interpreters. A strong main resource if LDSL becomes a small scripting or domain-specific language.
-- [The Cherno — YouTube](https://www.youtube.com/@TheCherno): useful for C++ and game-engine concepts that may support implementing LDSL or integrating it with LucentCore. Not required for learning language design itself; choose individual topics rather than following the whole channel.
-- [cppreference](https://en.cppreference.com/): authoritative C++ language and standard-library reference; best used to look up specific questions rather than read cover to cover.
+1. **[Crafting Interpreters](https://craftinginterpreters.com/)** — the main starting resource. Explains language design, scanning/lexing, parsing, syntax trees, interpretation, and runtime concepts through a small language. You can read and take notes before implementing each chapter.
+2. **[Writing An Interpreter In Go](https://interpreterbook.com/)** — an alternative hands-on path that builds an interpreter step by step. You do not need to learn Go just to understand the concepts; use it as a reference if the examples are helpful.
+3. **[LLVM Kaleidoscope tutorial](https://llvm.org/docs/tutorial/)** — explore later if LDSL needs compilation and you want to understand a compiler pipeline and LLVM. It is not a prerequisite for a first parser or interpreter.
 
-## If LDSL needs a compiler or parser
+## Useful references and tools
 
-- [LLVM Kaleidoscope tutorial](https://llvm.org/docs/tutorial/): guided introduction to building a small language and compiler with LLVM. Save this for after the language's purpose and basic syntax are clearer.
-- [ANTLR](https://www.antlr.org/): parser-generation tool and documentation, useful if a formal grammar and generated parser make sense.
-- [GNU Bison manual](https://www.gnu.org/software/bison/manual/): reference for parser generation; an alternative to explore, not something to learn alongside every other tool.
+- **[ANTLR](https://www.antlr.org/)** — a parser generator. Useful to investigate after you understand grammars and parsing; you do not need it to make a first language.
+- **[GNU Bison manual](https://www.gnu.org/software/bison/manual/)** — parser-generator reference and an alternative approach. Treat it as a lookup resource, not a book to read front to back.
+- **[LLVM documentation](https://llvm.org/docs/)** — reference for compiler infrastructure if a future LDSL design actually needs LLVM.
+- **[Crafting Interpreters: repository](https://github.com/munificent/craftinginterpreters)** — source code accompanying the book, useful for comparing an explanation with a working implementation.
 
-## Design and engine context
+## Topics to learn in order
 
-- [Game Programming Patterns](https://gameprogrammingpatterns.com/): free online book on common game-programming structures. Relevant if LDSL is intended to describe or control game/engine behavior.
-- [The Rust Programming Language — The Book](https://doc.rust-lang.org/book/): optional reference for ownership and language-design ideas; not a prerequisite for a C++-based project.
+- Language purpose and examples: what problem does the language express?
+- Syntax and grammar: what are valid programs?
+- Lexer/scanner: how source text becomes tokens.
+- Parser: how tokens become a structured representation, often an abstract syntax tree (AST).
+- Meaning and execution: interpreting the AST, generating code, or translating to data.
+- Diagnostics: reporting understandable errors with source locations.
+- Runtime and safety: what programs may do, what the language prevents, and how values and memory are handled.
+- Integration and iteration: how the language connects to its host engine, including what hot reload should preserve.
 
 ## How to use these
 
-1. Start with one question, not a playlist or book marathon.
-2. Read or watch a small section, then explain the idea without copying it.
-3. Note what the idea could mean for LDSL and what is still uncertain.
-4. Do not select a parser, compiler backend, or implementation language until the use case requires that decision.
+- Start with one small question or chapter; summarize the idea in your own words.
+- Try tiny examples on paper before writing an implementation.
+- Keep LDSL-specific ideas separate from facts learned about language implementation.
+- Do not choose a parser generator, compiler backend, or implementation language until a concrete use case calls for it.
 
-**Scope note:** these are initial references. Once LDSL's meaning and goals are defined, prune this list and add focused resources. Link to sources rather than copying their content.
+**Scope note:** LDSL's exact domain and first use case are still open. Once those are defined, narrow this list to the concepts and tools that support them. Link to sources rather than copying their content.
