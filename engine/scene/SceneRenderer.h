@@ -7,6 +7,7 @@
 #include "Shader.h"
 #include "GraphicsDevice.h"
 #include "Texture.h" 
+#include "Mesh.h"
 
 namespace LucentCore 
 {
@@ -38,6 +39,7 @@ public:
         Shader& GetShader() { return m_Shader; }
         /** @return The graphics device associated with this renderer. */
         GraphicsDevice& GetGraphicsDevice() { return m_GraphicsDevice; }
+        Mesh& GetMesh() { return m_Mesh; }
         /** @return The most recently computed framebuffer width-to-height ratio. */
         float GetAspectRatio() { return aspectRatio; }
         /** Clears the framebuffer, draws the scene, and presents the swap chain. */
@@ -47,17 +49,14 @@ private:
 
         Shader m_Shader;
         Texture m_Texture;
+        Mesh m_Mesh;
         GraphicsDevice& m_GraphicsDevice;
 
         void CreatePipelineState();
-        void CreateVertexBuffer();
-        void CreateIndexBuffer();
 
         Diligent::RefCntAutoPtr<Diligent::IPipelineState>         m_pPSO;
         Diligent::RefCntAutoPtr<Diligent::IShaderResourceBinding> m_pSRB;
 
-        Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeVertexBuffer;
-        Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_CubeIndexBuffer;
         Diligent::RefCntAutoPtr<Diligent::IBuffer>                m_VSConstants;
         glm::mat4                                                 m_WorldViewProjMatrix{1.0f};
 

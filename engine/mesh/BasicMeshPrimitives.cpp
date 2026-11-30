@@ -2,8 +2,53 @@
 
 
 LucentCore::BasicMeshPrimitives::PrimitivesData
-LucentCore::BasicMeshPrimitives::CreateCube(float size) {
-  return {};
+LucentCore::BasicMeshPrimitives::CreateCube(float size)
+{
+  const float halfSize = size * 0.5f;
+  std::vector<LucentCore::Vertex> CubeVerts =
+  {
+    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
+
+    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
+
+    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+
+    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+
+    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+
+    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+  };
+
+  std::vector<Diligent::Uint32> Indices =
+  {
+    2,0,1, 2,3,0,
+    4,6,5, 4,7,6,
+    8,11,10, 8,9,11,
+    13,12,14, 13,14,15,
+    16,18,17, 18,19,17,
+    21,22,23, 21,20,22
+  };
+
+  return {CubeVerts, Indices};
 }
 LucentCore::BasicMeshPrimitives::PrimitivesData
 LucentCore::BasicMeshPrimitives::CreateSphere(float radius, Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {

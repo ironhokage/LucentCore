@@ -1,5 +1,6 @@
 
 #include "SceneRenderer.h"
+#include <cstddef>
 
 void LucentCore::SceneRenderer::CreatePipelineState() {
     //
@@ -95,8 +96,15 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
 
     //
     Diligent::LayoutElement LayoutElems[] = {
-        Diligent::LayoutElement{0, 0, 3, Diligent::VT_FLOAT32, false},
-        Diligent::LayoutElement{1, 0, 2, Diligent::VT_FLOAT32, false}};
+        Diligent::LayoutElement{0, 0, 3, Diligent::VT_FLOAT32, false,
+                                offsetof(LucentCore::Vertex, Position),
+                                sizeof(LucentCore::Vertex)},
+        Diligent::LayoutElement{1, 0, 3, Diligent::VT_FLOAT32, false,
+                                offsetof(LucentCore::Vertex, Normal),
+                                sizeof(LucentCore::Vertex)},
+        Diligent::LayoutElement{2, 0, 2, Diligent::VT_FLOAT32, false,
+                                offsetof(LucentCore::Vertex, TexCoord),
+                                sizeof(LucentCore::Vertex)}};
 
     //
     PSOCreateInfo.pVS = pVS;
@@ -145,94 +153,6 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
     m_pPSO->CreateShaderResourceBinding(&m_pSRB, true);
     }
 
-void LucentCore::SceneRenderer::CreateVertexBuffer() {
-
-    struct Vertex
-        {
-            glm::vec3 pos;
-            glm::vec2 uv;
-        };
-            
-        // Duplicate corners per face so each face can use an independent UV square.
-        constexpr Vertex CubeVerts[24] = 
-        {
-            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
-            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
-
-            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
-
-            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
-            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-
-            {glm::vec3{-1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{-1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
-            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-
-            {glm::vec3{-1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
-            {glm::vec3{-1.0f, 1.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-
-            {glm::vec3{1.0f, 1.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-            {glm::vec3{1.0f, -1.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
-            {glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
-            {glm::vec3{1.0f, -1.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-        };
-
-        //
-        Diligent::BufferDesc VertBuffDesc;
-
-        //
-        VertBuffDesc.Name = "Cube vertex buffer";
-        VertBuffDesc.Usage = Diligent::USAGE_IMMUTABLE;
-        VertBuffDesc.BindFlags = Diligent::BIND_VERTEX_BUFFER;
-        VertBuffDesc.Size      = sizeof(CubeVerts);
-
-        //
-        Diligent::BufferData VBData;
-
-        //
-        VBData.pData    = CubeVerts;
-        VBData.DataSize = sizeof(CubeVerts);
-        GetGraphicsDevice().GetDevice()->CreateBuffer(VertBuffDesc, &VBData, &m_CubeVertexBuffer);
-}
-void LucentCore::SceneRenderer::CreateIndexBuffer() {
-        constexpr Diligent::Uint32 Indices[] =
-        {
-            2,0,1, 2,3,0,
-            4,6,5, 4,7,6,
-            8,11,10, 8,9,11,
-            13,12,14, 13,14,15,
-            16,18,17, 18,19,17,
-            21,22,23, 21,20,22
-        };
-
-        //
-        Diligent::BufferDesc IndBuffDesc;
-
-        //
-        IndBuffDesc.Name      = "Cube index buffer";
-        IndBuffDesc.Usage     = Diligent::USAGE_IMMUTABLE;
-        IndBuffDesc.BindFlags = Diligent::BIND_INDEX_BUFFER;
-        IndBuffDesc.Size      = sizeof(Indices);
-
-        //
-        Diligent::BufferData IBData;
-
-        //
-        IBData.pData    = Indices;
-        IBData.DataSize = sizeof(Indices);
-        GetGraphicsDevice().GetDevice()->CreateBuffer(IndBuffDesc, &IBData, &m_CubeIndexBuffer);
-}
-
 void LucentCore::SceneRenderer::UpdateWorldViewProjMatrix(
     Diligent::Uint32 width, Diligent::Uint32 height, glm::mat4 projMatrix, glm::mat4 viewMatrix, float rotationRadians) 
     {
@@ -275,16 +195,16 @@ void LucentCore::SceneRenderer::Render() {
             Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         const Diligent::Uint64 offset   = 0;
-        Diligent::IBuffer*     pBuffs[] = {m_CubeVertexBuffer};
+        Diligent::IBuffer*     pBuffs[] = {GetMesh().GetVertexBuffer()};
         GetGraphicsDevice().GetContext()->SetVertexBuffers(0, 1, pBuffs, &offset, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION, Diligent::SET_VERTEX_BUFFERS_FLAG_RESET);
-        GetGraphicsDevice().GetContext()->SetIndexBuffer(m_CubeIndexBuffer, 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+        GetGraphicsDevice().GetContext()->SetIndexBuffer(GetMesh().GetIndexBuffer(), 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         GetGraphicsDevice().GetContext()->SetPipelineState(m_pPSO);
         GetGraphicsDevice().GetContext()->CommitShaderResources(m_pSRB, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         Diligent::DrawIndexedAttribs DrawAttrs;
         DrawAttrs.IndexType  =  Diligent::VT_UINT32; // Index type
-        DrawAttrs.NumIndices = 36;
+        DrawAttrs.NumIndices = GetMesh().GetIndexCount(); // Number of indices to draw
         // Verify the state of vertex and index buffers
         DrawAttrs.Flags =  Diligent::DRAW_FLAG_VERIFY_ALL;
         GetGraphicsDevice().GetContext()->DrawIndexed(DrawAttrs);
@@ -296,8 +216,9 @@ bool LucentCore::SceneRenderer::InitializeRenderPipeline() {
     try {
 
         CreatePipelineState();
-        CreateVertexBuffer();
-        CreateIndexBuffer();
+        if (!GetMesh().InitializeMesh(
+                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube(2.0f)))
+            return false;
 
         m_Texture.LoadTexture(std::string{LUCENT_TEXTURE_DIR} + "/DGLogo.png");
         m_pSRB->GetVariableByName(Diligent::SHADER_TYPE_PIXEL, "g_Texture")->Set(m_Texture.GetTextureView());
