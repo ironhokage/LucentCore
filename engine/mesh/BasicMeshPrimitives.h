@@ -23,8 +23,7 @@ namespace LucentCore
         };
 
         // Cube: size is the full length of each side.
-        static PrimitivesData CreateCube(
-            float size = 1.0f);
+        static PrimitivesData CreateCube(glm::vec3 size = {1.0f, 1.0f, 1.0f});
 
         // UV sphere: slices go around; stacks go from pole to pole.
         static PrimitivesData CreateSphere(

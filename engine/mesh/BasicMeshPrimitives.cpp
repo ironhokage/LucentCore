@@ -1,41 +1,42 @@
 #include "BasicMeshPrimitives.h"
 
-
 LucentCore::BasicMeshPrimitives::PrimitivesData
-LucentCore::BasicMeshPrimitives::CreateCube(float size)
+LucentCore::BasicMeshPrimitives::CreateCube(glm::vec3 size)
 {
-  const float halfSize = size * 0.5f;
+  const float halfSizeX = size.x * 0.5f;
+  const float halfSizeY = size.y * 0.5f;
+  const float halfSizeZ = size.z * 0.5f;
   std::vector<LucentCore::Vertex> CubeVerts =
   {
-    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
-    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
 
-    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
-    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{1.0f, 0.0f}},
 
-    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
-    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{0.0f, -1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
 
-    {glm::vec3{-halfSize, -halfSize, -halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{-halfSize, -halfSize, halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
-    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{-halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{-1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
 
-    {glm::vec3{-halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
-    {glm::vec3{-halfSize, halfSize, halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{-halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{0.0f, 1.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
 
-    {glm::vec3{halfSize, halfSize, -halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{halfSize, -halfSize, -halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfSize, halfSize, halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
-    {glm::vec3{halfSize, -halfSize, halfSize}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 0.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{0.0f, 1.0f}},
+    {glm::vec3{halfSizeX, halfSizeY, halfSizeZ}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 0.0f}},
+    {glm::vec3{halfSizeX, -halfSizeY, halfSizeZ}, glm::vec3{1.0f, 0.0f, 0.0f}, glm::vec2{1.0f, 1.0f}},
   };
 
   std::vector<Diligent::Uint32> Indices =

@@ -94,8 +94,12 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
         GetGraphicsDevice().GetDevice()->CreateShader(ShaderCI, &pPS);
     }
 
-    //
+    // LayoutElements is an array that describes the input layout of the vertex buffer. 
+    // Each element in the array corresponds to a vertex attribute (position, normal, texture coordinate, etc.) 
+    // and specifies how that attribute is laid out in memory. 
+    // The layout elements are used by the graphics pipeline to correctly interpret the vertex data when rendering.
     Diligent::LayoutElement LayoutElems[] = {
+        // Here is how we define the layout for the vertex position, normal, and texture coordinate attributes.
         Diligent::LayoutElement{0, 0, 3, Diligent::VT_FLOAT32, false,
                                 offsetof(LucentCore::Vertex, Position),
                                 sizeof(LucentCore::Vertex)},
@@ -217,7 +221,7 @@ bool LucentCore::SceneRenderer::InitializeRenderPipeline() {
 
         CreatePipelineState();
         if (!GetMesh().InitializeMesh(
-                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube(2.0f)))
+                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube(glm::vec3{1.0f, 1.0f,1.0f})))
             return false;
 
         m_Texture.LoadTexture(std::string{LUCENT_TEXTURE_DIR} + "/DGLogo.png");
