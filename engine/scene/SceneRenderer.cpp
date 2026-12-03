@@ -1,5 +1,6 @@
 
 #include "SceneRenderer.h"
+#include "BasicMeshPrimitives.h"
 #include <cstddef>
 
 void LucentCore::SceneRenderer::CreatePipelineState() {
@@ -29,7 +30,7 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
 
     //
     PSOCreateInfo.GraphicsPipeline.RasterizerDesc.CullMode =
-        Diligent::CULL_MODE_BACK;
+        Diligent::CULL_MODE_NONE;
     //
     PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::True;
 
@@ -199,16 +200,23 @@ void LucentCore::SceneRenderer::Render() {
             Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         const Diligent::Uint64 offset   = 0;
-        Diligent::IBuffer*     pBuffs[] = {GetMesh().GetVertexBuffer()};
+        // pBuffs is an array of pointers to the vertex buffers that will be bound to the pipeline.
+        // Here we are using the GetMesh().GetVertexBuffer() function to retrieve the vertex buffer associated with the mesh and store it in the pBuffs array.
+        // This allows the graphics pipeline to access the vertex data when rendering any mesh.
+        Diligent::IBuffer*     pBuffs[] = {GetMeshBuilder().GetVertexBuffer()};
+
         GetGraphicsDevice().GetContext()->SetVertexBuffers(0, 1, pBuffs, &offset, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION, Diligent::SET_VERTEX_BUFFERS_FLAG_RESET);
-        GetGraphicsDevice().GetContext()->SetIndexBuffer(GetMesh().GetIndexBuffer(), 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+        GetGraphicsDevice().GetContext()->SetIndexBuffer(GetMeshBuilder().GetIndexBuffer(), 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         GetGraphicsDevice().GetContext()->SetPipelineState(m_pPSO);
         GetGraphicsDevice().GetContext()->CommitShaderResources(m_pSRB, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
         Diligent::DrawIndexedAttribs DrawAttrs;
         DrawAttrs.IndexType  =  Diligent::VT_UINT32; // Index type
-        DrawAttrs.NumIndices = GetMesh().GetIndexCount(); // Number of indices to draw
+        // Before, we had a fixed number of indices to draw (36 for a cube). 
+        // Now, we retrieve the actual index count from the mesh object. 
+        // This allows for flexibility in rendering different meshes with varying index counts.
+        DrawAttrs.NumIndices = GetMeshBuilder().GetIndexCount(); // Number of indices to draw
         // Verify the state of vertex and index buffers
         DrawAttrs.Flags =  Diligent::DRAW_FLAG_VERIFY_ALL;
         GetGraphicsDevice().GetContext()->DrawIndexed(DrawAttrs);
@@ -220,9 +228,13 @@ bool LucentCore::SceneRenderer::InitializeRenderPipeline() {
     try {
 
         CreatePipelineState();
-        if (!GetMesh().InitializeMesh(
-                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube(glm::vec3{1.0f, 1.0f,1.0f})))
+        // I have added this if statement to check if the mesh initialization is successful. 
+        // If it fails, the function will return false, indicating that the render pipeline initialization was not successful. 
+        // This is important for error handling and ensuring that the application can respond appropriately to failures in resource creation.
+        if (!GetMeshBuilder().InitializeMesh(
+                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube({1.0f, 1.0f, 1.0f}))) {
             return false;
+        }
 
         m_Texture.LoadTexture(std::string{LUCENT_TEXTURE_DIR} + "/DGLogo.png");
         m_pSRB->GetVariableByName(Diligent::SHADER_TYPE_PIXEL, "g_Texture")->Set(m_Texture.GetTextureView());

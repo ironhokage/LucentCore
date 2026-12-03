@@ -1,13 +1,12 @@
 #pragma once
-#include "glm/glm.hpp"
+#include <glm/mat4x4.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "RefCntAutoPtr.hpp"
-#include "DeviceContext.h"
 #include "Shader.h"
 #include "GraphicsDevice.h"
 #include "Texture.h" 
-#include "Mesh.h"
+#include "MeshBuilder.h"
 
 namespace LucentCore 
 {
@@ -39,7 +38,7 @@ public:
         Shader& GetShader() { return m_Shader; }
         /** @return The graphics device associated with this renderer. */
         GraphicsDevice& GetGraphicsDevice() { return m_GraphicsDevice; }
-        Mesh& GetMesh() { return m_Mesh; }
+        MeshBuilder& GetMeshBuilder() { return m_MeshBuilder ; }
         /** @return The most recently computed framebuffer width-to-height ratio. */
         float GetAspectRatio() { return aspectRatio; }
         /** Clears the framebuffer, draws the scene, and presents the swap chain. */
@@ -49,7 +48,7 @@ private:
 
         Shader m_Shader;
         Texture m_Texture;
-        Mesh m_Mesh;
+        MeshBuilder m_MeshBuilder;
         GraphicsDevice& m_GraphicsDevice;
 
         void CreatePipelineState();

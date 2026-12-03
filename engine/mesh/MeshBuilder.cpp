@@ -1,7 +1,7 @@
-#include "Mesh.h" 
+#include "MeshBuilder.h" 
 
-bool LucentCore::Mesh::InitializeMesh(GraphicsDevice &graphicsDevice, 
-    const BasicMeshPrimitives::PrimitivesData &meshData){
+bool LucentCore::MeshBuilder::InitializeMesh(GraphicsDevice &graphicsDevice, 
+    const LucentCore::Mesh::MeshData &meshData){
     
     // Here we are clearing the old mesh vertex and index buffers, and resetting the index count to zero. 
     // This is done to ensure that we start with a clean state before initializing the new mesh data.
@@ -41,8 +41,8 @@ bool LucentCore::Mesh::InitializeMesh(GraphicsDevice &graphicsDevice,
     }
         
 }
-void LucentCore::Mesh::CreateVertexBuffer(GraphicsDevice &graphicsDevice,
-    const BasicMeshPrimitives::PrimitivesData &meshData) {
+void LucentCore::MeshBuilder::CreateVertexBuffer(GraphicsDevice &graphicsDevice,
+    const LucentCore::Mesh::MeshData &meshData) {
         
         // Vertex buffer description
         // VertBuffDesc is a structure that describes the properties of the vertex buffer. It has several members, including Name, Usage, BindFlags, and Size.
@@ -78,9 +78,9 @@ void LucentCore::Mesh::CreateVertexBuffer(GraphicsDevice &graphicsDevice,
         VBData.pData    = meshData.Vertices.data();
         VBData.DataSize = VertBuffDesc.Size;
         graphicsDevice.GetDevice()->CreateBuffer(VertBuffDesc, &VBData, &m_MeshVertexBuffer);
-    }
-void LucentCore::Mesh::CreateIndexBuffer(GraphicsDevice &graphicsDevice,
-    const BasicMeshPrimitives::PrimitivesData &meshData) {
+}
+void LucentCore::MeshBuilder::CreateIndexBuffer(GraphicsDevice &graphicsDevice,
+    const LucentCore::Mesh::MeshData &meshData) {
         // IndBuffDesc is a structure that describes the properties of the index buffer. It has several members, including Name, Usage, BindFlags, and Size.
         Diligent::BufferDesc IndBuffDesc;
 
@@ -111,4 +111,4 @@ void LucentCore::Mesh::CreateIndexBuffer(GraphicsDevice &graphicsDevice,
         IBData.pData    = meshData.Indices.data();
         IBData.DataSize = IndBuffDesc.Size;
         graphicsDevice.GetDevice()->CreateBuffer(IndBuffDesc, &IBData, &m_MeshIndexBuffer);
-    }
+}

@@ -75,14 +75,15 @@ add_executable(LucentCore
         engine/shaders/Shader.h
         engine/scene/Camera.h
         engine/scene/Camera.cpp
-        engine/mesh/Mesh.cpp
-        engine/mesh/Mesh.h
+        engine/mesh/MeshBuilder.h
+        engine/mesh/MeshBuilder.cpp
         engine/scene/SceneRenderer.cpp
         engine/scene/SceneRenderer.h
         engine/texture/Texture.cpp
         engine/texture/Texture.h
-        engine/mesh/BasicMeshPrimitives.h
-        engine/mesh/BasicMeshPrimitives.cpp)
+        engine/geometry/BasicMeshPrimitives.h
+        engine/geometry/BasicMeshPrimitives.cpp
+        engine/mesh/Mesh.h)
 
 if(APPLE)
     enable_language(OBJCXX)
@@ -130,6 +131,7 @@ target_include_directories(LucentCore PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/scene
+        ${CMAKE_CURRENT_SOURCE_DIR}/engine/geometry
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/mesh
         ${CMAKE_CURRENT_SOURCE_DIR}/engine/texture
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/entt/src
