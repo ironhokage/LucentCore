@@ -1,7 +1,7 @@
 #include "MeshBuilder.h" 
 
 bool LucentCore::MeshBuilder::InitializeMesh(GraphicsDevice &graphicsDevice, 
-    const LucentCore::Mesh::MeshData &meshData){
+    const MeshData &meshData){
     
     // Here we are clearing the old mesh vertex and index buffers, and resetting the index count to zero. 
     // This is done to ensure that we start with a clean state before initializing the new mesh data.
@@ -42,7 +42,7 @@ bool LucentCore::MeshBuilder::InitializeMesh(GraphicsDevice &graphicsDevice,
         
 }
 void LucentCore::MeshBuilder::CreateVertexBuffer(GraphicsDevice &graphicsDevice,
-    const LucentCore::Mesh::MeshData &meshData) {
+    const MeshData &meshData) {
         
         // Vertex buffer description
         // VertBuffDesc is a structure that describes the properties of the vertex buffer. It has several members, including Name, Usage, BindFlags, and Size.
@@ -80,7 +80,7 @@ void LucentCore::MeshBuilder::CreateVertexBuffer(GraphicsDevice &graphicsDevice,
         graphicsDevice.GetDevice()->CreateBuffer(VertBuffDesc, &VBData, &m_MeshVertexBuffer);
 }
 void LucentCore::MeshBuilder::CreateIndexBuffer(GraphicsDevice &graphicsDevice,
-    const LucentCore::Mesh::MeshData &meshData) {
+    const MeshData &meshData) {
         // IndBuffDesc is a structure that describes the properties of the index buffer. It has several members, including Name, Usage, BindFlags, and Size.
         Diligent::BufferDesc IndBuffDesc;
 

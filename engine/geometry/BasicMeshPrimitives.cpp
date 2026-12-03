@@ -1,6 +1,6 @@
 #include "BasicMeshPrimitives.h"
 
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCube(glm::vec3 size)
 {
   const float halfSizeX = size.x * 0.5f;
@@ -53,19 +53,19 @@ LucentCore::BasicMeshPrimitives::CreateCube(glm::vec3 size)
 
   return {CubeVerts, Indices};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateSphere(float radius, Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {
   return {};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCylinder(float bottomRadius, float topRadius, float height, Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {
   return {};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCone(float radius, float height, Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {
   return {};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 widthSegments, Diligent::Uint32 depthSegments) {
 
   const float halfW = widthSegments * 0.5f;
@@ -91,11 +91,11 @@ LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 widthSegments, Dil
 
   return {PlaneVerts, Indices};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateTorus(float majorRadius, float minorRadius, Diligent::Uint32 majorSegments, Diligent::Uint32 minorSegments) {
   return {};
 }
-LucentCore::Mesh::MeshData
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCapsule(float radius, float cylinderHeight, Diligent::Uint32 sliceCount, Diligent::Uint32 hemisphereRings) {
   return {};
 }

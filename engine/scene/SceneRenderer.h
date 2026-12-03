@@ -6,6 +6,7 @@
 #include "Shader.h"
 #include "GraphicsDevice.h"
 #include "Texture.h" 
+#include "IMesh.h"
 #include "MeshBuilder.h"
 
 namespace LucentCore 
@@ -39,6 +40,7 @@ public:
         /** @return The graphics device associated with this renderer. */
         GraphicsDevice& GetGraphicsDevice() { return m_GraphicsDevice; }
         MeshBuilder& GetMeshBuilder() { return m_MeshBuilder ; }
+        IMesh& GetMesh() { return m_MeshBuilder; }
         /** @return The most recently computed framebuffer width-to-height ratio. */
         float GetAspectRatio() { return aspectRatio; }
         /** Clears the framebuffer, draws the scene, and presents the swap chain. */

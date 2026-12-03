@@ -1,19 +1,19 @@
 #pragma once
 
 #include "GraphicsDevice.h"
-#include "Mesh.h"
+#include "IMesh.h"
+#include "MeshData.h"
 
 namespace LucentCore
 {
     /**
      * @brief Represents reusable GPU vertex and index buffer data for a mesh.
      *
-    * A MeshBuilder stores immutable Diligent buffers uploaded from
-     * BasicMeshPrimitives::PrimitivesData. The same class can represent a
-     * cube, cylinder, sphere, or other generated primitive; only the supplied
-     * vertex and index data changes.
+    * MeshBuilder stores immutable Diligent buffers uploaded from MeshData.
+    * The data may come from a primitive generator, model importer, or other
+    * source that provides the expected vertex layout.
      */
-    class MeshBuilder
+    class MeshBuilder : public IMesh
     {
 public:
         /** @brief Creates an empty mesh object. */
@@ -29,25 +29,25 @@ public:
          * and stores the number of indices for use by draw calls.
          */
         bool InitializeMesh(GraphicsDevice& graphicsDevice,
-                            const LucentCore::Mesh::MeshData& meshData);
+                            const MeshData& meshData);
 
         /** @return Pointer to the GPU vertex buffer, or null before initialization. */
-        Diligent::IBuffer* GetVertexBuffer() const { return m_MeshVertexBuffer; }
+        Diligent::IBuffer* GetVertexBuffer() const override { return m_MeshVertexBuffer; }
 
         /** @return Pointer to the GPU index buffer, or null before initialization. */
-        Diligent::IBuffer* GetIndexBuffer() const { return m_MeshIndexBuffer; }
+        Diligent::IBuffer* GetIndexBuffer() const override { return m_MeshIndexBuffer; }
 
         /** @return Number of indices in the mesh index buffer. */
-        Diligent::Uint32 GetIndexCount() const { return m_IndicesCount; }
+        Diligent::Uint32 GetIndexCount() const override { return m_IndicesCount; }
 
 private:
         /** @brief Creates and uploads the mesh vertex buffer. */
         void CreateVertexBuffer(GraphicsDevice& graphicsDevice,
-                                const LucentCore::Mesh::MeshData& meshData);
+                                const MeshData& meshData);
 
         /** @brief Creates and uploads the mesh index buffer. */
         void CreateIndexBuffer(GraphicsDevice& graphicsDevice,
-                               const LucentCore::Mesh::MeshData& meshData);
+                               const MeshData& meshData);
 
         Diligent::RefCntAutoPtr<Diligent::IBuffer> m_MeshVertexBuffer;
         Diligent::RefCntAutoPtr<Diligent::IBuffer> m_MeshIndexBuffer;
