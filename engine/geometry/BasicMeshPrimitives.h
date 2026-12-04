@@ -12,7 +12,12 @@ namespace LucentCore
     public:
 
         // Cube: size is the full length of each side.
-        static MeshData CreateCube(glm::vec3 size = {1.0f, 1.0f, 1.0f});
+        static MeshData CreateCube(
+            Diligent::Uint32 widthSegments,
+            Diligent::Uint32 depthSegments,
+            Diligent::Uint32 heightSegments,
+            Diligent::Uint32 numSubdivisions
+        );
 
         // UV sphere: slices go around; stacks go from pole to pole.
         static MeshData CreateSphere(
