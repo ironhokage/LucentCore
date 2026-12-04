@@ -7,7 +7,10 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 widthSegments, Dili
   const Diligent::Uint32 NumFaceVertices = (numSubdivisions + 1) * (numSubdivisions + 1);
   const Diligent::Uint32 NumFaceTriangles = numSubdivisions * numSubdivisions * 2;
   const Diligent::Uint32 NumFaceIndices   = NumFaceTriangles * 3;
+  const std::size_t VertexSize = sizeof(LucentCore::Vertex);
   const Diligent::Uint32 NumFaces         = 6;
+  const Diligent::Uint32 VertexDataSize   = NumFaceVertices * NumFaces * VertexSize;
+  const Diligent::Uint32 IndexDataSize    = NumFaceIndices * NumFaces * sizeof(Diligent::Uint32);
 
   std::vector<LucentCore::Vertex> CubeVerts;
 
