@@ -89,7 +89,15 @@ LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 widthSegments, Dil
 
   for(int i = 0; i < widthSegments; i++){
     for(int j = 0; j < depthSegments; j++){
-
+        // Bottom-Left Corner
+        auto bl =
+        // Top-Left Corner
+        auto tl =
+        // Bottom-Right Corner
+        auto br =
+        // Top-Right Corner
+        auto tr =
+        PlaneIndices.push_back({bl,tl,br,tr});
     }
   }
 
