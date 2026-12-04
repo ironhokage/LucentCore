@@ -9,7 +9,7 @@ LucentCore::BasicMeshPrimitives::CreateCube(glm::vec3 size)
 
   std::vector<LucentCore::Vertex> CubeVerts =
   {
-    // Position                                                           Normal                                        TexCoord                  
+    // Position                                     Normal                        TexCoord                  
     {glm::vec3{-halfSizeX, -halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
     {glm::vec3{-halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
     {glm::vec3{halfSizeX, halfSizeY, -halfSizeZ}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
@@ -71,23 +71,27 @@ LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 widthSegments, Dil
   const float halfW = widthSegments * 0.5f;
   const float halfD = depthSegments * 0.5f;
 
-  std::vector<LucentCore::Vertex> PlaneVerts =
-  {
-     // Position                                            Normal                                        TexCoord                  
-    {glm::vec3{-halfW, -halfD, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{-halfW, halfD, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{0.0f, 1.0f}},
-    {glm::vec3{halfW, halfD, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}},
-    {glm::vec3{halfW, -halfD, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{1.0f, 0.0f}},
+  std::vector<LucentCore::Vertex> PlaneVerts;
 
-    {glm::vec3{-halfW, -halfD, 0.0f}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 0.0f}},
-    {glm::vec3{-halfW, halfD, 0.0f}, glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec2{0.0f, 1.0f}},
-  };
+  for(int i = 0; i <= widthSegments; i++){
+    for(int j = 0; j <= depthSegments; j++){
+        float NormlU = static_cast<float>(i) / widthSegments;
+        float NormalV = static_cast<float>(j) / depthSegments;
 
-  std::vector<Diligent::Uint32> Indices =
-  {
-    2,0,1, 2,3,0,
-    8,10,9, 8,11,10
-  };
+        float XPos = -halfW + (NormlU * widthSegments);
+        float YPos = -halfD + (NormalV * depthSegments);
+
+        PlaneVerts.push_back({glm::vec3{XPos, YPos, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec2{NormlU, NormalV}});
+    }
+  }
+
+  std::vector<Diligent::Uint32> PlaneIndices;
+
+  for(int i = 0; i < widthSegments; i++){
+    for(int j = 0; j < depthSegments; j++){
+
+    }
+  }
 
   return {PlaneVerts, Indices};
 }
