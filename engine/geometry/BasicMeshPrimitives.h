@@ -2,6 +2,7 @@
 
 #include "MeshData.h"
 #include <glm/glm.hpp>
+#include <vector>
 #include "BasicTypes.h" // Diligent::Uint32
 
 namespace LucentCore
@@ -12,12 +13,7 @@ namespace LucentCore
     public:
 
         // Cube: size is the full length of each side.
-        static MeshData CreateCube(
-            Diligent::Uint32 widthSegments,
-            Diligent::Uint32 depthSegments,
-            Diligent::Uint32 heightSegments,
-            Diligent::Uint32 numSubdivisions
-        );
+        static MeshData CreateCube(Diligent::Uint32 NumSubdivisions = 2);
 
         // UV sphere: slices go around; stacks go from pole to pole.
         static MeshData CreateSphere(
@@ -41,9 +37,7 @@ namespace LucentCore
             Diligent::Uint32 stackCount = 1);
 
         // Plane: lies in the XZ plane, centered at the origin.
-        static MeshData CreatePlane(
-            Diligent::Uint32 widthSegments = 1,
-            Diligent::Uint32 depthSegments = 1);
+        static MeshData CreatePlane(Diligent::Uint32 NumSubdivisions = 3);
 
         // Torus: majorRadius is the distance from the center to the tube center.
         // minorRadius is the radius of the tube itself.

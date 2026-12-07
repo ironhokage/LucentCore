@@ -232,7 +232,7 @@ bool LucentCore::SceneRenderer::InitializeRenderPipeline() {
         // If it fails, the function will return false, indicating that the render pipeline initialization was not successful. 
         // This is important for error handling and ensuring that the application can respond appropriately to failures in resource creation.
         if (!GetMeshBuilder().InitializeMesh(
-                GetGraphicsDevice(), BasicMeshPrimitives::CreatePlane(5, 5))) {
+                GetGraphicsDevice(), BasicMeshPrimitives::CreateCube())) {
             std::cerr << "Failed to initialize mesh for render pipeline." << std::endl;
             return false;
         }
