@@ -132,7 +132,15 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
             }
         }
     }
-    
+
     return {CubeVertex, CubeIndices};
 }
 #pragma endregion CreateCubeImplementation
+
+#pragma region CreateCylinderImplementation
+LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateCylinder(
+    float bottomRadius, float topRadius, float height,
+    Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {
+  return {};
+}
+#pragma endregion CreateCylinderImplementation
