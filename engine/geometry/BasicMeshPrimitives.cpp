@@ -2,7 +2,8 @@
 #include "BasicTypes.h"
 #include "MeshData.h"
 #include "glm/ext/vector_float3.hpp"
-#include <vector>
+#include "vector"
+#include "array"
 
 #pragma region CreatePlaneImplementation
     LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 NumSubdivisions) {

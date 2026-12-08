@@ -5,7 +5,7 @@
 #include "../commands/CommandLine.h"
 #include <iostream>
 
-bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE& DevType )
+bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** argv, Diligent::RENDER_DEVICE_TYPE& DevType)
 {
 #if PLATFORM_LINUX || PLATFORM_MACOS
 #    define _stricmp strcasecmp
@@ -19,7 +19,7 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
         const char* mode = argv[arg + 1];
         if (_stricmp(mode, "VK") == 0)
         {
-#if VULKAN_SUPPORTED
+#if VULKAN_SUPPORTED && PLATFORM_LINUX
             DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 #else
             std::cerr << "Vulkan is not supported. Please select another device type";
@@ -28,7 +28,7 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
         }
         else if (_stricmp(mode, "D3D12") == 0)
         {
-#if D3D12_SUPPORTED
+#if D3D12_SUPPORTED && _WIN32
             DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
 #else
             std::cerr << "Direct3D12 is not supported. Please select another device type";
@@ -54,9 +54,9 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
     {
 #if METAL_SUPPORTED
         DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
-#elif VULKAN_SUPPORTED
+#elif VULKAN_SUPPORTED  && PLATFORM_LINUX
         DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
-#elif D3D12_SUPPORTED
+#elif D3D12_SUPPORTED && _WIN32
         DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;
 #endif
     }

@@ -41,10 +41,22 @@ The current CMake configuration links Vulkan on Linux, Direct3D 12 on Windows, a
 
 - CMake 4.2 or newer.
 - A C++ compiler with C++23 support.
-- GLFW 3 development files with a CMake package configuration.
-- The platform SDKs and graphics-driver development dependencies required by the selected Diligent Engine backend. Linux Vulkan builds require the Vulkan development environment.
+- Python 3 (required by DiligentCore's `SPIRV-Tools` during CMake configuration).
+- GLFW 3 development files with a CMake package configuration (fetched and built automatically if not found on the system).
+- The platform SDKs and graphics-driver development dependencies required by the selected Diligent Engine backend:
+  - **Linux (Vulkan):** Vulkan development headers and loader, plus OpenGL/GLX headers for DiligentTools.
+  - **Windows (Direct3D 12):** Visual Studio 2022 or 2026 (or VS Build Tools) with the **Desktop development with C++** workload, **Windows 10/11 SDK**, and **C++ ATL for latest build tools (x86 & x64)** (required by DiligentCore for Direct3D support). MinGW is not supported for Direct3D 12 builds.
 
-The core dependencies other than GLFW are kept under `thirdparty/`. GLFW is found as a system package using CMake's `glfw3` config package.
+The core dependencies other than GLFW are kept under `thirdparty/`.
+
+### Windows quick setup
+
+On Windows, you can run the included PowerShell script from the repository root to verify or install missing dependencies (`CMake`, `Python 3`, and Visual Studio C++ Build Tools with ATL) and generate the initial build configuration:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\setup-windows.ps1
+```
 
 ### Configure and compile
 
@@ -55,15 +67,19 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
-Run the executable with the backend supported by your build. For a single-configuration Linux build, for example:
+Run the executable with the backend supported by your build. For example:
 
 ```sh
+# Linux (Vulkan)
 ./build/LucentCore --mode VK
+
+# Windows (Direct3D 12)
+.\build\LucentCore.exe --mode D3D12
 ```
 
-The executable location can differ for multi-configuration generators and platform-specific builds. Consult the CMake output if it is not at the example path.
+The executable location can differ for multi-configuration generators (such as `.\build\Release\LucentCore.exe` when using the Visual Studio generator instead of Ninja). Consult the CMake output if it is not at the example path.
 
-If CMake cannot locate GLFW, install the GLFW 3 development package for your operating system or provide its CMake package directory through `CMAKE_PREFIX_PATH`.
+If CMake cannot locate a system GLFW installation, it will automatically fetch and build GLFW 3.4 via `FetchContent`, or you can point it to an existing package through `CMAKE_PREFIX_PATH`.
 
 ## Repository layout
 
@@ -71,6 +87,7 @@ If CMake cannot locate GLFW, install the GLFW 3 development package for your ope
 | --- | --- |
 | `engine/` | Engine systems and rendering implementation |
 | `main/` | Application entry point and main-loop orchestration |
+| `scripts/` | Platform setup and developer helper scripts |
 | `thirdparty/` | Vendored third-party dependencies and their license files |
 | `development/` | Learning notes, research, experiments, architecture, decisions, and system documentation |
 

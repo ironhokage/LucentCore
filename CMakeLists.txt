@@ -36,6 +36,8 @@ set(FETCHCONTENT_QUIET ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_WARN_DEPRECATED OFF CACHE BOOL "" FORCE)
+
 add_subdirectory(thirdparty/DiligentCore)
 add_subdirectory(thirdparty/DiligentTools)
 add_subdirectory(thirdparty/DiligentFX)
@@ -141,10 +143,21 @@ target_include_directories(LucentCore PRIVATE
 )
 
 if(WIN32)
+    target_compile_definitions(LucentCore PRIVATE
+            NOMINMAX
+            WIN32_LEAN_AND_MEAN
+    )
     target_link_libraries(LucentCore PRIVATE
             Diligent-Win32Platform
             Diligent-GraphicsEngineD3D12-shared
     )
+    # Copy GraphicsEngineD3D12 DLL next to LucentCore.exe on build
+    add_custom_command(TARGET LucentCore POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        $<TARGET_FILE:Diligent-GraphicsEngineD3D12-shared>
+        $<TARGET_FILE_DIR:LucentCore>
+    )
+
 elseif(UNIX AND NOT APPLE)
     target_link_libraries(LucentCore PRIVATE
             Diligent-LinuxPlatform

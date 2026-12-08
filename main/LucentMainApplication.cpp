@@ -3,12 +3,13 @@
 //
 
 #include "LucentMainApplication.h"
-
 #include <chrono>
 
 namespace LucentCore
 {
     LucentMainApplication::~LucentMainApplication() {}
+
+    
 
     int LucentMainApplication::Run(int argc, const char** argv) {
         if (!commandLine.ProcessCommandLine(argc, argv, DevType ))
