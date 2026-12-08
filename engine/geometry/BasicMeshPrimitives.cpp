@@ -1,9 +1,9 @@
 #include "BasicMeshPrimitives.h"
 #include "BasicTypes.h"
-#include "BasicMath.hpp"
 #include "MeshData.h"
 #include "glm/ext/vector_float3.hpp"
 #include <vector>
+#include <array>
 
 #pragma region CreatePlaneImplementation
     LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 NumSubdivisions) {
@@ -26,7 +26,7 @@
 
             PlaneVerts.push_back({
                 glm::vec3{XPos, YPos, 0.0f},
-                Diligent::float3{0.0f, 0.0f, -1.0f},
+                glm::vec3{0.0f, 0.0f, -1.0f},
                 glm::vec2{NormalU, NormalV}
             });
         }
@@ -66,13 +66,13 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
     const Diligent::Uint32 VertexSize       = sizeof(LucentCore::Vertex);
     const Diligent::Uint32 NumFaces         = 6;
 
-    static constexpr std::array<Diligent::float3, NumFaces> FaceNormals{
-        Diligent::float3{+1, 0, 0},
-        Diligent::float3{-1, 0, 0},
-        Diligent::float3{0, +1, 0},
-        Diligent::float3{0, -1, 0},
-        Diligent::float3{0, 0, +1},
-        Diligent::float3{0, 0, -1},
+    static constexpr std::array<glm::vec3, NumFaces> FaceNormals{
+        glm::vec3{+1, 0, 0},
+        glm::vec3{-1, 0, 0},
+        glm::vec3{0, +1, 0},
+        glm::vec3{0, -1, 0},
+        glm::vec3{0, 0, +1},
+        glm::vec3{0, 0, -1},
     };
 
     std::vector<LucentCore::Vertex> CubeVertex;
@@ -101,7 +101,7 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
                     case 5: Pos = glm::vec3{+XPos, YPos, -1.0f}; break;
                 }
 
-                Diligent::float3 Normals = FaceNormals[FaceIndex];
+                glm::vec3 Normals = FaceNormals[FaceIndex];
 
                 CubeVertex.push_back({
                     Pos,
