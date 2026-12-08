@@ -3,13 +3,14 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include "BasicTypes.h"
+#include "BasicMath.hpp"
 
 namespace LucentCore
 {
     struct Vertex
     {
         glm::vec3 Position;
-        glm::vec3 Normal;
+        Diligent::float3 Normal;
         glm::vec2 TexCoord;
     };
 
