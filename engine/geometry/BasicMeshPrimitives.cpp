@@ -2,27 +2,26 @@
 #include "BasicTypes.h"
 #include "MeshData.h"
 #include "glm/ext/vector_float3.hpp"
-#include "vector"
-#include "array"
+#include <array>
+#include <vector>
 
 #pragma region CreatePlaneImplementation
     LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 NumSubdivisions) {
-    const float half = NumSubdivisions * 0.5f;
 
     std::vector<LucentCore::Vertex> PlaneVerts;
 
-    for (Diligent::Uint32 i = 0; i <= NumSubdivisions; i++)
+    for (Diligent::Uint32 y = 0; y <= NumSubdivisions; y++)
     {
-        for (Diligent::Uint32 j = 0; j <= NumSubdivisions; j++)
+        for (Diligent::Uint32 x = 0; x <= NumSubdivisions; x++)
         {
             const float NormalU =
-                static_cast<Diligent::Float64>(i) / NumSubdivisions;
+                static_cast<Diligent::Float64>(y) / NumSubdivisions;
 
             const float NormalV =
-                static_cast<Diligent::Float64>(j) / NumSubdivisions;
+                static_cast<Diligent::Float64>(x) / NumSubdivisions;
 
-            const float XPos = -half+ (NormalU * NumSubdivisions);
-            const float YPos = -half + (NormalV * NumSubdivisions);
+            const float XPos = -1.0f + NormalU * 2.0f; 
+            const float YPos = -1.0f + NormalV * 2.0f; 
 
             PlaneVerts.push_back({
                 glm::vec3{XPos, YPos, 0.0f},
@@ -36,11 +35,11 @@
 
     const Diligent::Uint32 stride = NumSubdivisions + 1;
 
-    for (Diligent::Uint32 i = 0; i < NumSubdivisions; i++)
+    for (Diligent::Uint32 y = 0; y < NumSubdivisions; y++)
     {
-        for (Diligent::Uint32 j = 0; j < NumSubdivisions; j++)
+        for (Diligent::Uint32 x = 0; x < NumSubdivisions; x++)
         {
-            const Diligent::Uint32 index = i * stride + j;
+            const Diligent::Uint32 index = y * stride + x;
 
             PlaneIndices.push_back(index);
             PlaneIndices.push_back(index + stride + 1);
@@ -61,9 +60,6 @@ LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions) 
 {
     const Diligent::Uint32 NumFaceVertices  = (NumSubdivisions + 1) * (NumSubdivisions + 1);
-    const Diligent::Uint32 NumFaceTriangles = NumSubdivisions * NumSubdivisions * 2;
-    const Diligent::Uint32 NumFaceIndices   = NumFaceTriangles * 3;
-    const Diligent::Uint32 VertexSize       = sizeof(LucentCore::Vertex);
     const Diligent::Uint32 NumFaces         = 6;
 
     static constexpr std::array<glm::vec3, NumFaces> FaceNormals{

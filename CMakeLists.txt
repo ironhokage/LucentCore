@@ -61,7 +61,6 @@ if(NOT glfw3_FOUND)
     FetchContent_MakeAvailable(glfw)
 endif()
 
-
 add_executable(LucentCore
         main/LucentMainApplication.cpp
         main/LucentMainApplication.h
