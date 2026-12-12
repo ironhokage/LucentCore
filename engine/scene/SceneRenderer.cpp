@@ -10,7 +10,6 @@
 #include "glm/ext/matrix_float4x4.hpp"
 #include <random>
 #include <vector>
-//#include <cstddef>
 
 void LucentCore::SceneRenderer::CreatePipelineState() {
 
@@ -30,6 +29,7 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
         Diligent::LayoutElement{1, 0, 2, Diligent::VT_FLOAT32, Diligent::False},
         // Vertex normal - Attribute 2
         Diligent::LayoutElement{2, 0, 3, Diligent::VT_FLOAT32, Diligent::False},
+
         // Attribute 3 - First Row of the Matrix
         Diligent::LayoutElement{3, 1, 4, 
             Diligent::VT_FLOAT32, Diligent::False, Diligent::INPUT_ELEMENT_FREQUENCY_PER_INSTANCE},
@@ -42,6 +42,8 @@ void LucentCore::SceneRenderer::CreatePipelineState() {
         // Attribute 6 - Forth Row of the Matrix
         Diligent::LayoutElement{6, 1, 4,
             Diligent::VT_FLOAT32, Diligent::False, Diligent::INPUT_ELEMENT_FREQUENCY_PER_INSTANCE},
+        // Attribute 7 - texture array index
+        Diligent::LayoutElement{7, 1, 1, Diligent::VT_FLOAT32, Diligent::False, Diligent::INPUT_ELEMENT_FREQUENCY_PER_INSTANCE},
     };
 
     Diligent::RefCntAutoPtr<Diligent::IShaderSourceInputStreamFactory> pShaderSourceFactory;
@@ -98,7 +100,7 @@ void LucentCore::SceneRenderer::CreateInstanceBuffer()
     // Use default usage as this buffer will only be updated when grid size changes
     InstBuffDesc.Usage     = Diligent::USAGE_DEFAULT;
     InstBuffDesc.BindFlags = Diligent::BIND_VERTEX_BUFFER;
-    InstBuffDesc.Size      = sizeof(glm::mat4) * MaxInstances;
+    InstBuffDesc.Size      = sizeof(InstanceData) * MaxInstances;
     m_GraphicsDevice.GetDevice()->CreateBuffer(InstBuffDesc, nullptr, &m_InstanceBuffer);
 
     if (!m_InstanceBuffer)
@@ -112,7 +114,7 @@ void LucentCore::SceneRenderer::CreateInstanceBuffer()
 void LucentCore::SceneRenderer::PopulateInstanceBuffer() 
 {
     const size_t gridSize = static_cast<size_t>(m_GridSize);
-    std::vector<glm::mat4> InstanceData(gridSize * gridSize * gridSize);
+    std::vector<InstanceData> Instances(gridSize * gridSize * gridSize);
 
     float fGridSize = static_cast<float>(m_GridSize);
 
@@ -125,6 +127,7 @@ void LucentCore::SceneRenderer::PopulateInstanceBuffer()
     // ALLWAYS put () after glm::pi<float>, 
     // other wise you get the following error: "Invalid argument type 'float (*)()' to unary expression"
     std::uniform_real_distribution<float> rot_distr(-glm::pi<float>(), +glm::pi<float>());
+    std::uniform_int_distribution<Diligent::Int32>  tex_distr(0, m_Texture.GetNumTextures() - 1);
 
     float BaseScale = 0.6f / fGridSize;
     int instID = 0;
@@ -160,46 +163,24 @@ void LucentCore::SceneRenderer::PopulateInstanceBuffer()
                 Rotation *= RotationY;
                 Rotation *= RotationZ;
 
-                glm::mat4 matrix =
+                glm::mat4 m_ModelMatrix =
                     glm::translate(glm::mat4{1.0f}, glm::vec3{xOffset, yOffset, zOffset}) *
                     Rotation *
                     glm::scale(glm::mat4{1.0f}, glm::vec3{scale});
-                InstanceData[instID++] = matrix;
+
+                InstanceData& CurrentInstance = Instances[instID++];
+                CurrentInstance.Matrix = m_ModelMatrix;
+                CurrentInstance.TextureInd = static_cast<float>(tex_distr(gen));
             }
         }
     }
 
     // Update instance data buffer
-    Diligent::Uint32 DataSize = static_cast<Diligent::Uint32>(sizeof(InstanceData[0]) * InstanceData.size());
-    m_GraphicsDevice.GetContext()->UpdateBuffer(m_InstanceBuffer, 0, DataSize, InstanceData.data(), Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+    Diligent::Uint32 DataSize = static_cast<Diligent::Uint32>(sizeof(Instances[0]) * Instances.size());
+    m_GraphicsDevice.GetContext()->UpdateBuffer(m_InstanceBuffer, 0, DataSize, Instances.data(), Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 }
 
-void LucentCore::SceneRenderer::UpdateWorldViewProjMatrix(
-    Diligent::Uint32 width, Diligent::Uint32 height, glm::mat4 projMatrix, glm::mat4 viewMatrix, float rotationRadians) 
-    {
-        if (width == 0 || height == 0)
-            return;
-        // AspectRatio = width / height accounting for surface pretransform
-        aspectRatio = static_cast<float>(width) / static_cast<float>(height);
-
-        //
-        // TODO: To modify this function, so we can turn all 3 axes
-
-        glm::vec3 XWorldAxis = {1.0f, 0.0f, 0.0f};
-        glm::vec3 YWorldAxis = {0.0f, 1.0f, 0.0f};
-        glm::vec3 ZWorldAxis = {0.0f, 0.0f, 1.0f};
-
-        const glm::mat4 model =
-            glm::rotate(glm::mat4{1.0f}, 1.0f, XWorldAxis) *
-            glm::rotate(glm::mat4{1.0f}, 1.0f, YWorldAxis) * 
-            glm::rotate(glm::mat4{1.0f}, 1.0f, ZWorldAxis) *
-            glm::scale(glm::mat4{1.0f}, glm::vec3{0.3f});
-
-        //
-        m_WorldViewProjMatrix = projMatrix * viewMatrix * model;
-}
-
-void LucentCore::SceneRenderer::Render() {
+void LucentCore::SceneRenderer::Render(float deltaTime) {
         Diligent::ITextureView* pRTV = GetGraphicsDevice().GetSwapChain()->GetCurrentBackBufferRTV();
         Diligent::ITextureView* pDSV = GetGraphicsDevice().GetSwapChain()->GetDepthBufferDSV();
 
@@ -211,8 +192,15 @@ void LucentCore::SceneRenderer::Render() {
         GetGraphicsDevice().GetContext()->ClearDepthStencil(pDSV, Diligent::CLEAR_DEPTH_FLAG, 1.f, 0, Diligent::RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
         GetGraphicsDevice().GetContext()->ClearRenderTarget(pRTV, &ClearColor[0], Diligent::RESOURCE_STATE_TRANSITION_MODE_VERIFY);
 
+        //
+        m_WorldViewProjMatrix = m_ProjMatrix * m_ViewMatrix;
+        
+        m_RotationMatrix =
+            glm::rotate(glm::mat4{1.0f}, deltaTime, glm::vec3{0.0f, 1.0f, 0.0f}) *
+            glm::rotate(glm::mat4{1.0f}, deltaTime * 0.5f, glm::vec3{1.0f, 0.0f, 0.0f});
+
         Constants.ViewProj = m_WorldViewProjMatrix;
-        Constants.Rotation = glm::mat4{1.0f};
+        Constants.Rotation = m_RotationMatrix;
 
         GetGraphicsDevice().GetContext()->UpdateBuffer(
             m_VSConstants, 0, sizeof(Constants), &Constants,
@@ -240,7 +228,6 @@ void LucentCore::SceneRenderer::Render() {
         // Verify the state of vertex and index buffers
         DrawAttrs.Flags =  Diligent::DRAW_FLAG_VERIFY_ALL;
         GetGraphicsDevice().GetContext()->DrawIndexed(DrawAttrs);
-
         GetGraphicsDevice().GetSwapChain()->Present();
 }
 
@@ -257,7 +244,7 @@ bool LucentCore::SceneRenderer::InitializeRenderPipeline() {
         }
         CreatePipelineState();
 
-        m_Texture.LoadTexture(std::string{LUCENT_TEXTURE_DIR} + "/DGLogo.png");
+        m_Texture.LoadTexture();
         if (m_pSRB == nullptr)
         {
             std::cerr << "Shader resource binding was not created." << std::endl;

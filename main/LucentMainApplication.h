@@ -43,8 +43,6 @@ private:
         
         Diligent::SwapChainDesc SCDesc;
         Diligent::RENDER_DEVICE_TYPE DevType = Diligent::RENDER_DEVICE_TYPE_UNDEFINED;
-
-        float m_CubeRotationRadians = 0.0f;
     };
 
 } // LucentCore

@@ -5,8 +5,6 @@
 
 #include <ShaderResourceBinding.h>
 
-#include "string"
-
 namespace LucentCore
 {
     /** Loads a GPU texture and exposes its shader-resource view. */
@@ -20,18 +18,14 @@ public:
          * Errors are written to standard error; a failed load leaves no usable view.
          * @param texturePath Path to the image file.
          */
-        void LoadTexture(const std::string &texturePath);
+        void LoadTexture();
         /** @return The texture's shader-resource view, or null if loading failed. */
         Diligent::ITextureView* GetTextureView() { return m_TextureSRV; }
-
-        //  void Bind(
-        //      Diligent::IShaderResourceBinding* binding,
-        //      const char* variableName = "g_Texture"
-        //  );
-
-        // void Unbind();
+        static constexpr int GetNumTextures() { return NumTextures; }
 private:
+
+        GraphicsDevice& m_GraphicsDevice;   
         Diligent::RefCntAutoPtr<Diligent::ITextureView> m_TextureSRV;
-        GraphicsDevice& m_GraphicsDevice;
+        static constexpr int NumTextures = 4;
     };
 }

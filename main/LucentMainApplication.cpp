@@ -9,8 +9,6 @@ namespace LucentCore
 {
     LucentMainApplication::~LucentMainApplication() {}
 
-    
-
     int LucentMainApplication::Run(int argc, const char** argv) {
         if (!commandLine.ProcessCommandLine(argc, argv, DevType ))
             return -1;
@@ -53,7 +51,7 @@ namespace LucentCore
 
             m_Input.Update();
             Update(deltaTime);
-            m_SceneRenderer.Render();
+            m_SceneRenderer.Render(deltaTime);
         }
 
         return 0;
@@ -80,18 +78,16 @@ namespace LucentCore
         m_Camera.Update(m_Input, deltaTime);
         const Diligent::SwapChainDesc& swapChainDesc = m_Graphics.GetSwapChain()->GetDesc();
 
-        m_CubeRotationRadians += glm::radians(90.0f) * deltaTime;
+        float aspectRatio = static_cast<float>(swapChainDesc.Width) / static_cast<float>(swapChainDesc.Height);
 
         m_Camera.SetProjAttribs(
                 0.1f,
                 100.0f,
-                m_SceneRenderer.GetAspectRatio(),
+                aspectRatio,
                 glm::radians(45.0f),
                 m_Graphics.GetSwapChain()->GetDesc().PreTransform);
-
-
-        m_SceneRenderer.UpdateWorldViewProjMatrix(
-            swapChainDesc.Width, swapChainDesc.Height, m_Camera.GetProjMatrix(), m_Camera.GetViewMatrix(), m_CubeRotationRadians);
+        m_SceneRenderer.SetProjMatrix(m_Camera.GetProjMatrix());
+        m_SceneRenderer.SetViewMatrix(m_Camera.GetViewMatrix());
     }
     void LucentMainApplication::KeyEvent(Input::Key key, Input::KeyState state) {
         m_Input.OnKeyEvent(key, state);

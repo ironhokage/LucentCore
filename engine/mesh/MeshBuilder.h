@@ -66,9 +66,7 @@ private:
         /** @brief Creates and uploads the mesh index buffer. */
         void CreateIndexBuffer(GraphicsDevice& graphicsDevice,
                                const MeshData& meshData);
-
-
-
+                               
         Diligent::RefCntAutoPtr<Diligent::IBuffer> m_MeshVertexBuffer;
         Diligent::RefCntAutoPtr<Diligent::IBuffer> m_MeshIndexBuffer;
         CreatePSOInfo m_CreatePSOInfo;

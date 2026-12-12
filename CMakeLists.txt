@@ -119,8 +119,20 @@ target_compile_definitions(LucentCore PRIVATE
 set(LUCENT_TEXTURE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/engine/texture")
 file(MAKE_DIRECTORY "${LUCENT_TEXTURE_OUTPUT_DIR}")
 configure_file(
-        engine/texture/DGLogo.png
-        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo.png"
+        engine/texture/DGLogo0.png
+        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo0.png"
+        COPYONLY)
+configure_file(
+        engine/texture/DGLogo1.png
+        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo1.png"
+        COPYONLY)
+configure_file(
+        engine/texture/DGLogo2.png
+        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo2.png"
+        COPYONLY)
+configure_file(
+        engine/texture/DGLogo3.png
+        "${LUCENT_TEXTURE_OUTPUT_DIR}/DGLogo3.png"
         COPYONLY)
 file(TO_CMAKE_PATH "${LUCENT_TEXTURE_OUTPUT_DIR}" LUCENT_TEXTURE_OUTPUT_DIR)
 target_compile_definitions(LucentCore PRIVATE

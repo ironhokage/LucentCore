@@ -16,6 +16,7 @@ struct VSInput
     float4 MtrxRow1 : ATTRIB4;
     float4 MtrxRow2 : ATTRIB5;
     float4 MtrxRow3 : ATTRIB6;
+    float  TexArrIndex : ATTRIB7;
 };
 
 struct PSInput 
@@ -23,6 +24,7 @@ struct PSInput
     float4 Pos    : SV_POSITION;
     float2 UV     : ATTRIB1;
     float3 Normal : ATTRIB2;
+    float  TexIndex : TEXCOORD0;
 };
 
 // Note that if separate shader objects are not supported (this is only the case for old GLES3.0 devices), vertex
@@ -46,4 +48,6 @@ void main(in  VSInput VSIn,
         mul(float4(VSIn.Normal, 0.0), g_Rotation),
         InstanceMatr
     ).xyz);
+    // Pass texture array index to pixel shader
+    PSIn.TexIndex = VSIn.TexArrIndex;
 }
