@@ -2,7 +2,6 @@
 
 #include "MeshData.h"
 #include <glm/glm.hpp>
-#include <vector>
 #include "BasicTypes.h" // Diligent::Uint32
 
 namespace LucentCore

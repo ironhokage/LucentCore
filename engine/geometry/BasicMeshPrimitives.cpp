@@ -10,24 +10,26 @@
 
     std::vector<LucentCore::Vertex> PlaneVerts;
 
-    for (Diligent::Uint32 y = 0; y <= NumSubdivisions; y++)
+    for (int y = 0; y <= NumSubdivisions; y++)
     {
-        for (Diligent::Uint32 x = 0; x <= NumSubdivisions; x++)
+        for (int x = 0; x <= NumSubdivisions; x++)
         {
             const float NormalU =
-                static_cast<Diligent::Float64>(y) / NumSubdivisions;
+                static_cast<float>(y) / NumSubdivisions;
 
             const float NormalV =
-                static_cast<Diligent::Float64>(x) / NumSubdivisions;
+                static_cast<float>(x) / NumSubdivisions;
 
             const float XPos = -1.0f + NormalU * 2.0f; 
             const float YPos = -1.0f + NormalV * 2.0f; 
 
-            PlaneVerts.push_back({
-                glm::vec3{XPos, YPos, 0.0f},
-                glm::vec3{0.0f, 0.0f, -1.0f},
-                glm::vec2{NormalU, NormalV}
-            });
+            LucentCore::Vertex vert{
+                glm::vec3{XPos, YPos, 0.0f}, // Position
+                glm::vec2{NormalU, NormalV}, // TexCoord
+                glm::vec3{0.0f, 0.0f, 1.0f}   // Normal
+            };
+
+            PlaneVerts.push_back(vert);
         }
     }
 
@@ -35,9 +37,9 @@
 
     const Diligent::Uint32 stride = NumSubdivisions + 1;
 
-    for (Diligent::Uint32 y = 0; y < NumSubdivisions; y++)
+    for (int y = 0; y < NumSubdivisions; y++)
     {
-        for (Diligent::Uint32 x = 0; x < NumSubdivisions; x++)
+        for (int x = 0; x < NumSubdivisions; x++)
         {
             const Diligent::Uint32 index = y * stride + x;
 
@@ -84,8 +86,8 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
                 const float NormalU = static_cast<float>(x) / NumSubdivisions;
                 const float NormalV = static_cast<float>(y) / NumSubdivisions;
 
-                const Diligent::Float32 XPos = -1.0f + NormalU * 2.0f; 
-                const Diligent::Float32 YPos = -1.0f + NormalV * 2.0f;
+                const float XPos = -1.0f + NormalU * 2.0f; 
+                const float YPos = -1.0f + NormalV * 2.0f;
 
                 switch(FaceIndex)
                 {
@@ -99,11 +101,13 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
 
                 glm::vec3 Normals = FaceNormals[FaceIndex];
 
-                CubeVertex.push_back({
+                LucentCore::Vertex CubeVertexData{
                     Pos,
+                    glm::vec2{NormalU, NormalV},
                     Normals,
-                    glm::vec2{NormalU, NormalV}
-                });
+                };
+
+                CubeVertex.push_back(CubeVertexData);
             }
         }
         

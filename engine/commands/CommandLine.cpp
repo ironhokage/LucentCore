@@ -37,7 +37,7 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
         }
         else if (_stricmp(mode, "MTL") == 0)
         {
-#if METAL_SUPPORTED
+#if METAL_SUPPORTED && PLATFORM_MACOS
             DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
 #else
             std::cerr << "Metal is not supported. Please select another device type";
@@ -52,9 +52,9 @@ bool LucentCore::CommandLine::ProcessCommandLine(const int argc, const char** ar
     }
     else
     {
-#if METAL_SUPPORTED
+#if METAL_SUPPORTED && PLATFORM_MACOS
         DevType = Diligent::RENDER_DEVICE_TYPE_METAL;
-#elif VULKAN_SUPPORTED  && PLATFORM_LINUX
+#elif VULKAN_SUPPORTED && PLATFORM_LINUX
         DevType = Diligent::RENDER_DEVICE_TYPE_VULKAN;
 #elif D3D12_SUPPORTED && _WIN32
         DevType = Diligent::RENDER_DEVICE_TYPE_D3D12;

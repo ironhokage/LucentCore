@@ -112,3 +112,111 @@ void LucentCore::MeshBuilder::CreateIndexBuffer(GraphicsDevice &graphicsDevice,
         IBData.DataSize = IndBuffDesc.Size;
         graphicsDevice.GetDevice()->CreateBuffer(IndBuffDesc, &IBData, &m_MeshIndexBuffer);
 }
+Diligent::RefCntAutoPtr<Diligent::IPipelineState> LucentCore::MeshBuilder::CreatePipelineState(GraphicsDevice& graphicsDevice, const CreatePSOInfo& CreateInfo) {
+    //
+    Diligent::GraphicsPipelineStateCreateInfo PSOCreateInfo;
+
+    //
+    PSOCreateInfo.PSODesc.Name = "Mesh Pipeline State";
+
+    //
+    PSOCreateInfo.PSODesc.PipelineType = Diligent::PIPELINE_TYPE_GRAPHICS;
+
+    //
+    PSOCreateInfo.GraphicsPipeline.NumRenderTargets = 1;
+
+    //
+    PSOCreateInfo.GraphicsPipeline.RTVFormats[0] = CreateInfo.RTVFormat;
+
+    //
+    PSOCreateInfo.GraphicsPipeline.DSVFormat = CreateInfo.DSVFormat;
+
+    PSOCreateInfo.GraphicsPipeline.SmplDesc.Count = CreateInfo.SampleCount;
+    //
+    PSOCreateInfo.GraphicsPipeline.PrimitiveTopology =
+        Diligent::PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+
+    //
+    PSOCreateInfo.GraphicsPipeline.RasterizerDesc.CullMode =
+        Diligent::CULL_MODE_NONE;
+    //
+    PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::True;
+
+    //
+    Diligent::ShaderCreateInfo ShaderCI;
+
+    //
+    ShaderCI.SourceLanguage = Diligent::SHADER_SOURCE_LANGUAGE_HLSL;
+
+    //
+    ShaderCI.Desc.UseCombinedTextureSamplers = Diligent::True;
+
+    //
+    ShaderCI.CompileFlags = Diligent::SHADER_COMPILE_FLAG_PACK_MATRIX_ROW_MAJOR;
+
+    //
+    Diligent::ShaderMacro Macros[] = {
+        {"CONVERT_PS_OUTPUT_TO_GAMMA", m_ConvertPSOutputToGamma ? "1" : "0"}};
+    ShaderCI.Macros = {Macros, _countof(Macros)};
+
+    //
+    Diligent::RefCntAutoPtr<Diligent::IShader> pVS;
+    {
+        //
+        ShaderCI.Desc.ShaderType = Diligent::SHADER_TYPE_VERTEX; //
+        ShaderCI.EntryPoint = "main";                            //
+        ShaderCI.Desc.Name = "Mesh vertex shader";               //
+        ShaderCI.Source = CreateInfo.VSFilePath;                       //
+        graphicsDevice.GetDevice()->CreateShader(ShaderCI, &pVS); //
+    }
+
+    //
+    Diligent::RefCntAutoPtr<Diligent::IShader> pPS;
+    {
+        ShaderCI.Desc.ShaderType = Diligent::SHADER_TYPE_PIXEL;
+        ShaderCI.EntryPoint = "main";
+        ShaderCI.Desc.Name = "Mesh pixel shader";
+        ShaderCI.Source = CreateInfo.PSFilePath;
+        graphicsDevice.GetDevice()->CreateShader(ShaderCI, &pPS);
+    }
+
+    PSOCreateInfo.GraphicsPipeline.InputLayout.LayoutElements =
+        CreateInfo.ExtraLayoutElements;
+    PSOCreateInfo.GraphicsPipeline.InputLayout.NumElements =
+        CreateInfo.NumExtraLayoutElements;  
+
+    //
+    PSOCreateInfo.pVS = pVS;
+    PSOCreateInfo.pPS = pPS;
+
+    //
+    PSOCreateInfo.PSODesc.ResourceLayout.DefaultVariableType =
+        Diligent::SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
+
+    //
+    Diligent::ShaderResourceVariableDesc Vars[] = {
+        {Diligent::SHADER_TYPE_PIXEL, "g_Texture",
+         Diligent::SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE}};
+    
+    //
+    PSOCreateInfo.PSODesc.ResourceLayout.Variables = Vars;
+    PSOCreateInfo.PSODesc.ResourceLayout.NumVariables = _countof(Vars);
+
+    //
+    Diligent::SamplerDesc SamLinearClampDesc
+    {
+        Diligent::FILTER_TYPE_LINEAR, Diligent::FILTER_TYPE_LINEAR, Diligent::FILTER_TYPE_LINEAR, 
+        Diligent::TEXTURE_ADDRESS_CLAMP, Diligent::TEXTURE_ADDRESS_CLAMP, Diligent::TEXTURE_ADDRESS_CLAMP
+    };
+    Diligent::ImmutableSamplerDesc ImtblSamplers[] = 
+    {
+        {Diligent::SHADER_TYPE_PIXEL, "g_Texture", SamLinearClampDesc}
+    };
+    // clang-format on
+    PSOCreateInfo.PSODesc.ResourceLayout.ImmutableSamplers    = ImtblSamplers;
+    PSOCreateInfo.PSODesc.ResourceLayout.NumImmutableSamplers = _countof(ImtblSamplers);
+
+    Diligent::RefCntAutoPtr<Diligent::IPipelineState> pPSO;
+    CreateInfo.pDevice->CreateGraphicsPipelineState(PSOCreateInfo, &pPSO);
+    return pPSO;
+}

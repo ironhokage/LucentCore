@@ -1,23 +1,28 @@
 cbuffer Constants
 {
-    float4x4 g_WorldViewProj;
+    float4x4 g_ViewProj;
+    float4x4 g_Rotation;
 };
 
-// Vertex shader inputs map to the mesh position, normal, and UV attributes.
-// By convention, Diligent Engine expects vertex shader inputs to be 
-// labeled 'ATTRIBn', where n is the attribute number.
 struct VSInput
 {
-    float3 Pos : ATTRIB0;
-    float3 Normal : ATTRIB1;
-    float2 UV : ATTRIB2;    
+    // Vertex attributes
+    float3 Pos    : ATTRIB0;
+    float2 UV     : ATTRIB1;
+    float3 Normal : ATTRIB2; 
+
+    // Instance attributes
+    float4 MtrxRow0 : ATTRIB3;
+    float4 MtrxRow1 : ATTRIB4;
+    float4 MtrxRow2 : ATTRIB5;
+    float4 MtrxRow3 : ATTRIB6;
 };
 
 struct PSInput 
 { 
-    float4 Pos : SV_POSITION; 
-    float3 Normal : ATTRIB1;
-    float2 UV  : ATTRIB2;
+    float4 Pos    : SV_POSITION;
+    float2 UV     : ATTRIB1;
+    float3 Normal : ATTRIB2;
 };
 
 // Note that if separate shader objects are not supported (this is only the case for old GLES3.0 devices), vertex
@@ -26,7 +31,19 @@ struct PSInput
 void main(in  VSInput VSIn,
           out PSInput PSIn) 
 {
-    PSIn.Pos = mul( float4(VSIn.Pos,1.0), g_WorldViewProj);
-    PSIn.Normal = VSIn.Normal;
+    // HLSL matrices are row-major while GLSL matrices are column-major. We will
+    // use convenience function MatrixFromRows() appropriately defined by the engine
+    float4x4 InstanceMatr = MatrixFromRows(VSIn.MtrxRow0, VSIn.MtrxRow1, VSIn.MtrxRow2, VSIn.MtrxRow3);
+    // Apply rotation
+    float4 TransformedPos = mul(float4(VSIn.Pos,1.0), g_Rotation);
+    // Apply instance-specific transformation
+    TransformedPos = mul(TransformedPos, InstanceMatr);
+    // Apply view-projection matrix
+    PSIn.Pos = mul(TransformedPos, g_ViewProj);
     PSIn.UV  = VSIn.UV;
+    PSIn.Normal = normalize(
+    mul(
+        mul(float4(VSIn.Normal, 0.0), g_Rotation),
+        InstanceMatr
+    ).xyz);
 }
