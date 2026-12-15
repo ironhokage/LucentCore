@@ -1,6 +1,7 @@
 #include "Camera.h"
 #include "algorithm"
 #include "DebugUtilities.hpp"
+#include "Lucent_Config.h"
 
 namespace LucentCore 
 {
@@ -53,7 +54,6 @@ namespace LucentCore
 
     {
         const auto &mouseState = inputController.GetMouseState();
-
         float MouseDeltaX = 0;
         float MouseDeltaY = 0;
 
@@ -105,7 +105,7 @@ namespace LucentCore
                                 0,                   0,                      0, 1
         };
     }
-
+    
     void Camera::SetReferenceAxes(const glm::vec3 &ReferenceRightAxis, const glm::vec3 &ReferenceUpAxis, bool IsRightHanded)
     {
         m_ReferenceRightAxis = normalize(ReferenceRightAxis);

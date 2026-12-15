@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 4.2)
 project(LucentCore)
 
+set(LUCENT_CORE_VERSION "0.01")
+set(PROJECT_VERSION "${LUCENT_CORE_VERSION}")
+
+option(LUCENT_EDITOR "Enable editor-only features" ON)
+option(LUCENT_DEBUG "Enable debug features" OFF)
+
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(OpenGL_GL_PREFERENCE "GLVND")
@@ -37,6 +44,11 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_WARN_DEPRECATED OFF CACHE BOOL "" FORCE)
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/engine/confs/Lucent_Config.h.in"
+    "${CMAKE_BINARY_DIR}/generated/Lucent_Config.h"
+)
 
 add_subdirectory(thirdparty/DiligentCore)
 add_subdirectory(thirdparty/DiligentTools)
@@ -151,6 +163,7 @@ target_include_directories(LucentCore PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/entt/src
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentCore
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/DiligentTools
+        ${CMAKE_BINARY_DIR}/generated
 )
 
 if(WIN32)

@@ -4,9 +4,10 @@
 #include "glm/ext/vector_float3.hpp"
 #include <array>
 #include <vector>
+#include <cmath>
 
 #pragma region CreatePlaneImplementation
-    LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Uint32 NumSubdivisions) {
+    LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Int32 NumSubdivisions) {
 
     std::vector<LucentCore::Vertex> PlaneVerts;
 
@@ -59,7 +60,7 @@
 
 #pragma region CreateCubeImplementation
 LucentCore::MeshData
-LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions) 
+LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Int32 NumSubdivisions) 
 {
     const Diligent::Uint32 NumFaceVertices  = (NumSubdivisions + 1) * (NumSubdivisions + 1);
     const Diligent::Uint32 NumFaces         = 6;
@@ -136,6 +137,38 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Uint32 NumSubdivisions)
     return {CubeVertex, CubeIndices};
 }
 #pragma endregion CreateCubeImplementation
+
+#pragma region CreateSphereImplementation
+LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateSphere(Diligent::Uint32 NumSubdivisions) {
+
+    static double t = (1.0f + std::sqrt(5.0f) / 2.0f);
+  
+    static std::array<glm::vec3, 12> FaceNormals{
+        glm::vec3{-1,t,0},
+        glm::vec3{1,t,0},
+
+        glm::vec3{-1,-t,0},
+        glm::vec3{1,-t,0},
+
+        glm::vec3{0,-1,t},
+        glm::vec3{0,1,t},
+
+        glm::vec3{0,-1,-t},
+        glm::vec3{0,1,-t},
+
+        glm::vec3{t,0,-1},
+        glm::vec3{t,0,1},
+
+        glm::vec3{-t,0,-1},
+        glm::vec3{-t,0,1},
+    };
+
+    std::vector<LucentCore::Vertex> SphereVertex;
+    std::vector<Diligent::Uint32> SphereIndices;
+
+    return {};
+}
+#pragma endregion CreateSphereImplementation
 
 #pragma region CreateCylinderImplementation
 LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateCylinder(

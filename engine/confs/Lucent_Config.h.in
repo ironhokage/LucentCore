@@ -1,0 +1,6 @@
+#pragma once
+
+#define LUCENT_CORE_VERSION "${PROJECT_VERSION}"
+
+#cmakedefine01 LUCENT_DEBUG
+#cmakedefine01 LUCENT_EDITOR
