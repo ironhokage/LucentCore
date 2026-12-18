@@ -4,7 +4,37 @@
 #include "glm/ext/vector_float3.hpp"
 #include <array>
 #include <vector>
-#include <cmath>
+
+std::vector<Diligent::Uint32>
+LucentCore::BasicMeshPrimitives::IndicesGenerator(Diligent::Uint32 NumSubdivisions, const Diligent::Uint32 NumFaceVertices, const Diligent::Uint32 NumFaces) {
+    
+        std::vector<Diligent::Uint32> MeshIndices;
+
+        for (Diligent::Uint32 FaceIndex = 0; FaceIndex < NumFaces; ++FaceIndex)
+        {
+            Diligent::Uint32 FaceBaseVertex = FaceIndex * NumFaceVertices;
+            for (Diligent::Uint32 y = 0; y < NumSubdivisions; ++y)
+            {
+                for (Diligent::Uint32 x = 0; x < NumSubdivisions; ++x)
+                {
+                    Diligent::Uint32 v00 = FaceBaseVertex + y * (NumSubdivisions + 1) + x;
+                    Diligent::Uint32 v10 = v00 + 1;
+                    Diligent::Uint32 v01 = v00 + NumSubdivisions + 1;
+                    Diligent::Uint32 v11 = v01 + 1;
+
+                    MeshIndices.push_back(v00);
+                    MeshIndices.push_back(v10);
+                    MeshIndices.push_back(v11);
+
+                    MeshIndices.push_back(v00);
+                    MeshIndices.push_back(v11);
+                    MeshIndices.push_back(v01);
+                }
+            }
+        }
+
+        return MeshIndices;
+}
 
 #pragma region CreatePlaneImplementation
     LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Int32 NumSubdivisions) {
@@ -55,7 +85,7 @@
     }
 
     return {PlaneVerts, PlaneIndices};
-}
+    }
 #pragma endregion CreatePlaneImplementation
 
 #pragma region CreateCubeImplementation
@@ -111,28 +141,9 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Int32 NumSubdivisions)
                 CubeVertex.push_back(CubeVertexData);
             }
         }
-        
-        Diligent::Uint32 FaceBaseVertex = FaceIndex * NumFaceVertices;
-
-        for (Diligent::Uint32 y = 0; y < NumSubdivisions; ++y)
-        {
-            for (Diligent::Uint32 x = 0; x < NumSubdivisions; ++x)
-            {
-                Diligent::Uint32 v00 = FaceBaseVertex + y * (NumSubdivisions + 1) + x;
-                Diligent::Uint32 v10 = v00 + 1;
-                Diligent::Uint32 v01 = v00 + NumSubdivisions + 1;
-                Diligent::Uint32 v11 = v01 + 1;
-
-                CubeIndices.push_back(v00);
-                CubeIndices.push_back(v10);
-                CubeIndices.push_back(v11);
-
-                CubeIndices.push_back(v00);
-                CubeIndices.push_back(v11);
-                CubeIndices.push_back(v01);
-            }
-        }
     }
+
+    CubeIndices = IndicesGenerator(NumSubdivisions, NumFaceVertices);
 
     return {CubeVertex, CubeIndices};
 }
@@ -141,39 +152,75 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Int32 NumSubdivisions)
 #pragma region CreateSphereImplementation
 LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateSphere(Diligent::Uint32 NumSubdivisions) {
 
-    static double t = (1.0f + std::sqrt(5.0f) / 2.0f);
-  
-    static std::array<glm::vec3, 12> FaceNormals{
-        glm::vec3{-1,t,0},
-        glm::vec3{1,t,0},
-
-        glm::vec3{-1,-t,0},
-        glm::vec3{1,-t,0},
-
-        glm::vec3{0,-1,t},
-        glm::vec3{0,1,t},
-
-        glm::vec3{0,-1,-t},
-        glm::vec3{0,1,-t},
-
-        glm::vec3{t,0,-1},
-        glm::vec3{t,0,1},
-
-        glm::vec3{-t,0,-1},
-        glm::vec3{-t,0,1},
-    };
+    const Diligent::Uint32 NumFaceVertices  = (NumSubdivisions + 1) * (NumSubdivisions + 1);
+    const Diligent::Uint32 NumFaces         = 6;
 
     std::vector<LucentCore::Vertex> SphereVertex;
     std::vector<Diligent::Uint32> SphereIndices;
+    glm::vec3 Pos(0.0f);
 
-    return {};
+    for (Diligent::Uint32 FaceIndex = 0; FaceIndex < NumFaces; ++FaceIndex)
+    {
+        for(int y = 0; y <= NumSubdivisions; ++y)
+        {
+            for(int x = 0; x <= NumSubdivisions; ++x)
+            {
+                const float NormalU = static_cast<float>(x) / NumSubdivisions;
+                const float NormalV = static_cast<float>(y) / NumSubdivisions;
+
+                const float XPos = -1.0f + NormalU * 2.0f; 
+                const float YPos = -1.0f + NormalV * 2.0f;
+
+                switch(FaceIndex)
+                {
+                    case 0: Pos = glm::vec3{+1.0f, YPos, +XPos}; break;
+                    case 1: Pos = glm::vec3{-1.0f, YPos, -XPos}; break;
+                    case 2: Pos = glm::vec3{XPos, +1.0f, +YPos}; break;
+                    case 3: Pos = glm::vec3{XPos, -1.0f, -YPos}; break;
+                    case 4: Pos = glm::vec3{-XPos, YPos, +1.0f}; break;
+                    case 5: Pos = glm::vec3{+XPos, YPos, -1.0f}; break;
+                }
+
+                Pos = glm::normalize(Pos);
+
+                LucentCore::Vertex SphereVertexData{
+                    Pos,
+                    glm::vec2{NormalU, NormalV},
+                    Pos,
+                };
+
+                SphereVertex.push_back(SphereVertexData);
+            }
+        }
+    }
+
+    SphereIndices = IndicesGenerator(NumSubdivisions, NumFaceVertices);
+
+    return {SphereVertex, SphereIndices};
 }
+LucentCore::MeshData
 #pragma endregion CreateSphereImplementation
 
 #pragma region CreateCylinderImplementation
-LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateCylinder(
-    float bottomRadius, float topRadius, float height,
-    Diligent::Uint32 sliceCount, Diligent::Uint32 stackCount) {
-  return {};
+LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Diligent::Uint32 sliceCount) {
+    /* glm::vec3 Bottom_Pos(0.0f);
+    glm::vec3 Top_Pos(0.0f);
+
+    for(int i = 0; i < sliceCount; ++i)
+    {
+        float angle_ratio = static_cast<float>(i) / sliceCount;
+        float r = glm::two_pi<float>() * angle_ratio;
+
+        float xAxis = glm::cos(r) * radius;
+        float yAxis = glm::sin(r) * radius;
+
+        Bottom_Pos = {xAxis,yAxis,0.0f};
+        Top_Pos = {xAxis,yAxis,height};
+
+
+        
+    }
+    */
+    return {};
 }
 #pragma endregion CreateCylinderImplementation
