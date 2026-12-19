@@ -156,7 +156,8 @@ LucentCore::BasicMeshPrimitives::CreateCube(Diligent::Int32 NumSubdivisions)
 #pragma endregion CreateCubeImplementation
 
 #pragma region CreateSphereImplementation
-LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateSphere(Diligent::Uint32 NumSubdivisions) {
+LucentCore::MeshData 
+LucentCore::BasicMeshPrimitives::CreateSphere(Diligent::Uint32 NumSubdivisions) {
 
     const Diligent::Uint32 NumFaceVertices  = (NumSubdivisions + 1) * (NumSubdivisions + 1);
     const Diligent::Uint32 NumFaces         = 6;
@@ -204,10 +205,10 @@ LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreateSphere(Diligent::Uin
 
     return {SphereVertex, SphereIndices};
 }
-LucentCore::MeshData
 #pragma endregion CreateSphereImplementation
 
 #pragma region CreateCylinderImplementation
+LucentCore::MeshData
 LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Diligent::Uint32 sliceCount) {
 
     const Diligent::Uint32 NumFaces  = 2;
