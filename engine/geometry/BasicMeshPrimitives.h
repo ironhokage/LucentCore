@@ -25,10 +25,9 @@ public:
 
         // Cone: circular base and a tip.
         static MeshData CreateCone(
-            float radius = 0.5f,
-            float height = 1.0f,
-            Diligent::Uint32 sliceCount = 24,
-            Diligent::Uint32 stackCount = 1);
+            float radius = 2.0f,
+            float height = 5.0f,
+            Diligent::Uint32 sliceCount = 24);
 
         // Plane: lies in the XZ plane, centered at the origin.
         static MeshData CreatePlane(Diligent::Int32 NumSubdivisions = 2);

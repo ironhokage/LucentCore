@@ -26,12 +26,12 @@ LucentCore::BasicMeshPrimitives::IndicesGenerator(Diligent::Uint32 NumSubdivisio
                     Diligent::Uint32 v11 = v01 + 1;
 
                     MeshIndices.push_back(v00);
+                    MeshIndices.push_back(v11);
                     MeshIndices.push_back(v10);
-                    MeshIndices.push_back(v11);
-
+                    
                     MeshIndices.push_back(v00);
-                    MeshIndices.push_back(v11);
                     MeshIndices.push_back(v01);
+                    MeshIndices.push_back(v11);
                 }
             }
         }
@@ -63,7 +63,7 @@ LucentCore::BasicMeshPrimitives::IndicesGenerator(Diligent::Uint32 NumSubdivisio
             LucentCore::Vertex vert{
                 Pos, // Position
                 glm::vec2{NormalU, NormalV}, // TexCoord
-                Pos   // Normal
+                {0.0f, 0.0f, -1.0f}   // Normal
             };
 
             PlaneVerts.push_back(vert);
@@ -213,8 +213,7 @@ LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Dili
     const Diligent::Uint32 NumFaces  = 2;
     
     glm::vec3 Pos(0.0f);
-    glm::vec3 Bottom_Pos(0.0f);
-    glm::vec3 Top_Pos(0.0f);
+    glm::vec3 Normals(0.0f);
 
     std::vector<LucentCore::Vertex> CylinderVertex;
     std::vector<Diligent::Uint32> CylinderIndices;
@@ -236,20 +235,19 @@ LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Dili
             NormalU = static_cast<float>(x) / sliceCount;
             NormalV = static_cast<float>(y) / sliceCount;
 
-            Top_Pos = {x,y,0.0f};
-            Bottom_Pos = {x,y,height};
-
             switch (FaceIndex) 
             {
                 case 0:
-                    Pos = Top_Pos;
+                    Pos = {x,y,0.0f};
+                    Normals = {0.0f,0.0f,-1.0f};
                     break;
                 case 1:
-                    Pos = Bottom_Pos;
+                    Pos = {x,y,height};
+                    Normals = {0.0f,0.0f,+1.0f};
                     break;
             }
 
-            CylinderVertex.push_back({ Pos, {NormalU,NormalV}, Pos});
+            CylinderVertex.push_back({ Pos, {NormalU,NormalV}, Normals});
             
         }
         
@@ -292,3 +290,73 @@ LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Dili
     return {CylinderVertex, CylinderIndices};
 }
 #pragma endregion CreateCylinderImplementation
+
+#pragma region CreateConeImplementation
+LucentCore::MeshData
+LucentCore::BasicMeshPrimitives::CreateCone(float radius, float height,
+                                            Diligent::Uint32 sliceCount) {
+    const Diligent::Uint32 NumFaces  = 2;
+
+    glm::vec3 Pos(0.0f);
+    glm::vec3 Normals(0.0f);
+
+    std::vector<LucentCore::Vertex> CylinderVertex;
+    std::vector<Diligent::Uint32> CylinderIndices;
+
+   for(Diligent::Uint32 FaceIndex = 0; FaceIndex < NumFaces; ++FaceIndex)
+   {
+        float NormalU;
+        float NormalV;
+
+        for(int i = 0; i < sliceCount; ++i)
+        {
+            float ratio = static_cast<float>(i) / sliceCount;
+            float r = glm::two_pi<float>() * ratio;
+
+            float x = glm::cos(r) * radius;
+            float y = glm::sin(r) * radius;
+
+            NormalU = static_cast<float>(x) / sliceCount;
+            NormalV = static_cast<float>(y) / sliceCount;
+
+            switch(FaceIndex){
+                case 0:
+                    Pos = {0.0f, 0.0f, 0.0f};
+                    Normals = {0.0f,0.0f,-1.0f};
+                    break;
+                case 1:
+                    Pos = {x,y,height};
+                    break;
+            }
+
+            CylinderVertex.push_back({Pos, {NormalU,NormalV}, Normals});
+        }
+
+       if(FaceIndex == 1)
+       {
+            CylinderVertex.push_back({{0,0,height}, {NormalU,NormalV},{0.0f,0.0f,1.0f}});
+       }
+        
+        for (size_t i = 0; i < sliceCount; i++) {
+
+            const int offset = FaceIndex * (sliceCount);
+            const Diligent::Uint32 index = offset + (i + 1) % sliceCount;
+
+            CylinderIndices.push_back( offset + sliceCount);
+            CylinderIndices.push_back(offset + i);
+            CylinderIndices.push_back(index);  
+        }
+    }
+
+    for(int i = 0; i < sliceCount; i++)
+    {
+        const int next = (i + 1) % sliceCount;
+
+        CylinderIndices.push_back(i);
+        CylinderIndices.push_back(sliceCount + next);
+        CylinderIndices.push_back(sliceCount + i);
+    }
+
+    return {CylinderVertex, CylinderIndices};
+}
+#pragma endregion CreateConeImplementation

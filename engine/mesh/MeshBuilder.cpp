@@ -139,7 +139,7 @@ Diligent::RefCntAutoPtr<Diligent::IPipelineState> LucentCore::MeshBuilder::Creat
 
     //
     PSOCreateInfo.GraphicsPipeline.RasterizerDesc.CullMode =
-        Diligent::CULL_MODE_NONE;
+        Diligent::CULL_MODE_BACK;
     //
     PSOCreateInfo.GraphicsPipeline.DepthStencilDesc.DepthEnable = Diligent::True;
 
