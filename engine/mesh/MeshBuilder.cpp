@@ -1,4 +1,5 @@
 #include "MeshBuilder.h" 
+#include "RasterizerState.h"
 
 bool LucentCore::MeshBuilder::InitializeMesh(GraphicsDevice &graphicsDevice, 
     const MeshData &meshData){

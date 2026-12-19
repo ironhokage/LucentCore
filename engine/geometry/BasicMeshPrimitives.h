@@ -20,8 +20,8 @@ public:
         // Cylinder: separate bottom and top radii allow tapered cylinders.
         static MeshData CreateCylinder(
             float radius = 2.0f,
-            float height = 1.0f,
-            Diligent::Uint32 sliceCount = 24);
+            float height = 5.0f,
+            Diligent::Uint32 sliceCount = 32);
 
         // Cone: circular base and a tip.
         static MeshData CreateCone(

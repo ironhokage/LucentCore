@@ -2,7 +2,10 @@
 #include "BasicTypes.h"
 #include "MeshData.h"
 #include "glm/ext/vector_float3.hpp"
+#include "glm/gtc/constants.hpp"
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <vector>
 
 std::vector<Diligent::Uint32>
@@ -40,6 +43,7 @@ LucentCore::BasicMeshPrimitives::IndicesGenerator(Diligent::Uint32 NumSubdivisio
     LucentCore::MeshData LucentCore::BasicMeshPrimitives::CreatePlane(Diligent::Int32 NumSubdivisions) {
 
     std::vector<LucentCore::Vertex> PlaneVerts;
+    glm::vec3 Pos(0.0f);
 
     for (int y = 0; y <= NumSubdivisions; y++)
     {
@@ -54,10 +58,12 @@ LucentCore::BasicMeshPrimitives::IndicesGenerator(Diligent::Uint32 NumSubdivisio
             const float XPos = -1.0f + NormalU * 2.0f; 
             const float YPos = -1.0f + NormalV * 2.0f; 
 
+            Pos = {XPos, YPos, 0.0f};
+            
             LucentCore::Vertex vert{
-                glm::vec3{XPos, YPos, 0.0f}, // Position
+                Pos, // Position
                 glm::vec2{NormalU, NormalV}, // TexCoord
-                glm::vec3{0.0f, 0.0f, 1.0f}   // Normal
+                Pos   // Normal
             };
 
             PlaneVerts.push_back(vert);
@@ -203,24 +209,86 @@ LucentCore::MeshData
 
 #pragma region CreateCylinderImplementation
 LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Diligent::Uint32 sliceCount) {
-    /* glm::vec3 Bottom_Pos(0.0f);
+
+    const Diligent::Uint32 NumFaces  = 2;
+    
+    glm::vec3 Pos(0.0f);
+    glm::vec3 Bottom_Pos(0.0f);
     glm::vec3 Top_Pos(0.0f);
 
-    for(int i = 0; i < sliceCount; ++i)
-    {
-        float angle_ratio = static_cast<float>(i) / sliceCount;
-        float r = glm::two_pi<float>() * angle_ratio;
+    std::vector<LucentCore::Vertex> CylinderVertex;
+    std::vector<Diligent::Uint32> CylinderIndices;
 
-        float xAxis = glm::cos(r) * radius;
-        float yAxis = glm::sin(r) * radius;
+   for(Diligent::Uint32 FaceIndex = 0; FaceIndex < NumFaces; ++FaceIndex)
+   {
 
-        Bottom_Pos = {xAxis,yAxis,0.0f};
-        Top_Pos = {xAxis,yAxis,height};
+        float NormalU;
+        float NormalV;
 
+        for(int i = 0; i < sliceCount; ++i)
+        {
+            float ratio = static_cast<float>(i) / sliceCount;
+            float r = glm::two_pi<float>() * ratio;
 
+            float x = glm::cos(r) * radius;
+            float y = glm::sin(r) * radius;
+
+            NormalU = static_cast<float>(x) / sliceCount;
+            NormalV = static_cast<float>(y) / sliceCount;
+
+            Top_Pos = {x,y,0.0f};
+            Bottom_Pos = {x,y,height};
+
+            switch (FaceIndex) 
+            {
+                case 0:
+                    Pos = Top_Pos;
+                    break;
+                case 1:
+                    Pos = Bottom_Pos;
+                    break;
+            }
+
+            CylinderVertex.push_back({ Pos, {NormalU,NormalV}, Pos});
+            
+        }
         
+        CylinderVertex.push_back({{0.0f, 0.0f, 0.0f}, {NormalU, NormalV},{0.0f, 0.0f, 0.0f} });
+        CylinderVertex.push_back({{0.0f, 0.0f, height}, {NormalU, NormalV},{0.0f, 0.0f, height}});
+        
+        for (size_t i = 0; i < sliceCount; i++) {
+
+            const int offset = FaceIndex * (sliceCount + 2);
+            const Diligent::Uint32 index = offset + (i + 1) % sliceCount;
+
+            int center;
+            switch(FaceIndex){
+                case 0:
+                    center = offset + sliceCount;
+                    break;
+                case 1:
+                    center = offset + sliceCount + 1;
+                    break;
+            }
+
+            CylinderIndices.push_back(center);
+            CylinderIndices.push_back(offset + i);
+            CylinderIndices.push_back(index);  
+        }
     }
-    */
-    return {};
+
+    for(int i = 0; i < sliceCount; i++)
+    {
+        const int next = (i + 1) % sliceCount;
+        CylinderIndices.push_back(i);
+        CylinderIndices.push_back(next);
+        CylinderIndices.push_back(sliceCount + 2 + next);
+
+        CylinderIndices.push_back(i);
+        CylinderIndices.push_back(sliceCount + 2 + next);
+        CylinderIndices.push_back(sliceCount + 2 + i);
+    }
+
+    return {CylinderVertex, CylinderIndices};
 }
 #pragma endregion CreateCylinderImplementation

@@ -7,3 +7,5 @@ when comparing uv sphere, icosphere and cubesphere we can see that:
 - the icosphere, has poor control over the number of vertex and indecies
 
 make a full cube then subdived then push the subdivided vertex and index and normal and tex coords to a struct or cube then subdivison, and like i think each face needs for be subdivided for a cubed sphere
+
+i will start with the cube based approach
