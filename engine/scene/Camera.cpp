@@ -1,7 +1,5 @@
 #include "Camera.h"
-#include "algorithm"
 #include "DebugUtilities.hpp"
-#include "Lucent_Config.h"
 
 namespace LucentCore 
 {

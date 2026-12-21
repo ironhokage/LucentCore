@@ -55,6 +55,16 @@ The order of indices determines the orientation of a triangle. This is called it
 
 When back-face culling is enabled, triangles facing away from the camera are discarded. Incorrect winding can therefore make a face disappear even when its vertex data is otherwise valid.
 
+for example in BasicMeshPrimitives.cpp in the IndicesGenerator we have MeshIndices.push_back(v00);
+                    MeshIndices.push_back(v11);
+                    MeshIndices.push_back(v10);
+                    
+                    MeshIndices.push_back(v00);
+                    MeshIndices.push_back(v01);
+                    MeshIndices.push_back(v11); this is the correct winding order, if we had a different order, the cube would be distorted.
+
+This is the correct winding order because 
+
 ## Connection to LucentCore
 
 The current mesh data definition is in `engine/mesh/BasicMeshPrimitives.h`. The `Mesh` class uploads vertex and index arrays into GPU buffers. Check the current source before relying on this note for exact implementation details.

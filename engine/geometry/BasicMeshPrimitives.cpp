@@ -3,7 +3,6 @@
 #include "MeshData.h"
 #include "glm/ext/vector_float3.hpp"
 #include "glm/gtc/constants.hpp"
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <vector>
@@ -221,7 +220,6 @@ LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Dili
 
    for(Diligent::Uint32 FaceIndex = 0; FaceIndex < NumFaces; ++FaceIndex)
    {
-
         float NormalU;
         float NormalV;
 
@@ -249,43 +247,49 @@ LucentCore::BasicMeshPrimitives::CreateCylinder(float radius, float height, Dili
             }
 
             CylinderVertex.push_back({ Pos, {NormalU,NormalV}, Normals});
-            
+            CylinderVertex.push_back({ Pos, {NormalU,NormalV}, {glm::cos(r), glm::sin(r),0.0f}});
         }
-        
-        CylinderVertex.push_back({{0.0f, 0.0f, 0.0f}, {NormalU, NormalV},{0.0f, 0.0f, 0.0f} });
-        CylinderVertex.push_back({{0.0f, 0.0f, height}, {NormalU, NormalV},{0.0f, 0.0f, height}});
-        
+
+        if (FaceIndex == 0)
+            CylinderVertex.push_back({{0, 0, 0}, {NormalU,NormalV}, {0, 0, -1}});
+        else
+            CylinderVertex.push_back({{0, 0, height}, {NormalU,NormalV}, {0, 0, 1}});
+
         for (size_t i = 0; i < sliceCount; i++) {
 
-            const int offset = FaceIndex * (sliceCount + 2);
-            const Diligent::Uint32 index = offset + (i + 1) % sliceCount;
+            const int offset = FaceIndex * ((2 * sliceCount) + 1);
+            const Diligent::Uint32 index = offset + 2 * ((i + 1) % sliceCount);
 
             int center;
-            switch(FaceIndex){
+            switch(FaceIndex)
+            {
                 case 0:
-                    center = offset + sliceCount;
+                    center = offset + 2 * sliceCount;
+                    CylinderIndices.push_back(index); 
+                    CylinderIndices.push_back(offset + 2 * i);
+                    CylinderIndices.push_back(center);
                     break;
                 case 1:
-                    center = offset + sliceCount + 1;
+                    center = offset + 2 * sliceCount;
+                    CylinderIndices.push_back(center);
+                    CylinderIndices.push_back(offset + 2 * i);
+                    CylinderIndices.push_back(index); 
                     break;
             }
-
-            CylinderIndices.push_back(center);
-            CylinderIndices.push_back(offset + i);
-            CylinderIndices.push_back(index);  
+            
         }
     }
 
     for(int i = 0; i < sliceCount; i++)
     {
         const int next = (i + 1) % sliceCount;
-        CylinderIndices.push_back(i);
-        CylinderIndices.push_back(next);
-        CylinderIndices.push_back(sliceCount + 2 + next);
+        CylinderIndices.push_back(2 * i + 1);
+        CylinderIndices.push_back(2 * next + 1);
+        CylinderIndices.push_back(2 * sliceCount + 2 + 2 * next);
 
-        CylinderIndices.push_back(i);
-        CylinderIndices.push_back(sliceCount + 2 + next);
-        CylinderIndices.push_back(sliceCount + 2 + i);
+        CylinderIndices.push_back(2 * i + 1);
+        CylinderIndices.push_back(2 * sliceCount + 2 + 2 * next);
+        CylinderIndices.push_back((2 * sliceCount + 2) + 2 * i);
     }
 
     return {CylinderVertex, CylinderIndices};
@@ -327,35 +331,42 @@ LucentCore::BasicMeshPrimitives::CreateCone(float radius, float height,
                     break;
                 case 1:
                     Pos = {x,y,height};
+                    Normals = {0.0f,0.0f,+1.0f};
                     break;
             }
 
+            const glm::vec3 sideNormal = glm::normalize(glm::vec3{
+                height * glm::cos(r),
+                height * glm::sin(r),
+                -radius
+            });
+
             CylinderVertex.push_back({Pos, {NormalU,NormalV}, Normals});
+            CylinderVertex.push_back({Pos, {NormalU,NormalV}, sideNormal});
         }
 
-       if(FaceIndex == 1)
-       {
+        if(FaceIndex == 1)
+        {
             CylinderVertex.push_back({{0,0,height}, {NormalU,NormalV},{0.0f,0.0f,1.0f}});
-       }
-        
-        for (size_t i = 0; i < sliceCount; i++) {
+            for (size_t i = 0; i < sliceCount; i++) 
+            {
+                const int offset = (2 * sliceCount);
+                const Diligent::Uint32 index = offset + 2 * ((i + 1) % sliceCount);
 
-            const int offset = FaceIndex * (sliceCount);
-            const Diligent::Uint32 index = offset + (i + 1) % sliceCount;
-
-            CylinderIndices.push_back( offset + sliceCount);
-            CylinderIndices.push_back(offset + i);
-            CylinderIndices.push_back(index);  
+                CylinderIndices.push_back(offset + 2 * sliceCount);
+                CylinderIndices.push_back(offset + 2 * i);
+                CylinderIndices.push_back(index);  
+            }
         }
     }
 
-    for(int i = 0; i < sliceCount; i++)
+    for(int j = 0; j < sliceCount; j++)
     {
-        const int next = (i + 1) % sliceCount;
+        const int nextSlice = 2 * ((j + 1) % sliceCount);
 
-        CylinderIndices.push_back(i);
-        CylinderIndices.push_back(sliceCount + next);
-        CylinderIndices.push_back(sliceCount + i);
+        CylinderIndices.push_back(2 * j + 1);
+        CylinderIndices.push_back(2 * sliceCount + nextSlice + 1);
+        CylinderIndices.push_back(2 * sliceCount + 2*j + 1);
     }
 
     return {CylinderVertex, CylinderIndices};
