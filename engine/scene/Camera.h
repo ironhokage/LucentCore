@@ -11,7 +11,6 @@ namespace LucentCore
     class Camera 
     {
 public:
-
         /** Parameters used to construct the camera's projection matrix. */
         struct ProjectionAttribs
         {
@@ -107,6 +106,7 @@ public:
 
 private:
         glm::mat4 GetReferenceRotiation() const;
+        void CalculateSmoothMovement(float deltaTime, glm::vec3& currentAxis, glm::vec3 desiredAxis) const;
 
         ProjectionAttribs m_ProjAttribs;
         MouseState m_LastMouseState;
@@ -121,9 +121,13 @@ private:
         glm::vec3 m_ReferenceUpAxis    = {0, 1, 0};
         glm::vec3 m_ReferenceAheadAxis = {0, 0, 1};
 
+        glm::vec3 CamMoveDir           = {0.0f, 0.0f, 0.0f};
+        glm::vec3 DesiredAxis          = {0.0f, 0.0f, 0.0f};
+
         float    m_fRotationSpeed = 0.01f;
-        float    m_fMoveSpeed     = 1.f;
+        float    m_fMoveSpeed     = 2.0f;
         float    m_fCurrentSpeed  = 0.f;
+        float    m_fResponsiveness = 0.75f;
 
         float m_fYawAngle          = 0; // Yaw angle of camera
         float m_fPitchAngle        = 0; // Pitch angle of camera

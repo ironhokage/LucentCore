@@ -25,4 +25,6 @@ Top rim starts at 32 + 1 = 33 and occupies 33–64
 Top center: 33 + 32 = 65 (equivalently 32 + 1 + 32)
 So the +1 skips the bottom center to reach the start of the top rim; the next +32 skips the top rim to reach its center.
 
-the normals are axial for the caps +1 and -1 and for side walls we have radial normals, (cos(r), sin(r), 0) 
+the normals are axial for the caps +1 and -1 and for side walls we have radial normals, (cos(r), sin(r), 0).
+
+

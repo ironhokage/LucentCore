@@ -200,7 +200,7 @@ void LucentCore::SceneRenderer::Render(float deltaTime) {
             glm::rotate(glm::mat4{1.0f}, deltaTime * 0.5f, glm::vec3{1.0f, 0.0f, 0.0f});
 
         Constants.ViewProj = m_WorldViewProjMatrix;
-        Constants.Rotation = m_RotationMatrix;
+        Constants.Rotation = glm::mat4{1.0f}; //m_RotationMatrix; // It has a jitter issue
 
         GetGraphicsDevice().GetContext()->UpdateBuffer(
             m_VSConstants, 0, sizeof(Constants), &Constants,
