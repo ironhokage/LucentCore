@@ -78,7 +78,7 @@ namespace LucentCore
             ReferenceRotation;
 
         // Convert camera-local movement to world space.
-        m_Pos += glm::mat3(CamRot) * posDelta;
+        m_Pos += glm::mat3(CamRot) * posDelta * m_fMoveSpeed;
 
         glm::mat4 WorldRotation = glm::transpose(CamRot);
 
@@ -162,9 +162,9 @@ namespace LucentCore
         m_fSuperSpeedUpScale = SuperSpeedUpScale;
     }
 
-    void Camera::CalculateSmoothMovement(float deltaTime, glm::vec3& currentAxis, glm::vec3 desiredAxis) const 
+    void Camera::CalculateSmoothMovement(float deltaTime, glm::vec3& currentAxis, glm::vec3& desiredAxis) const 
     {
-        float lerp = 1.0f - glm::exp(-m_fResponsiveness * m_fMoveSpeed * deltaTime);
+        float lerp = 1.0f - glm::exp(-m_fResponsiveness * deltaTime);
         // To lerp two float values, we use this formula of b - a, b being the bigger value and a the smaller one, 
         // then use use lerp so we arrive at b in a more controller manner
         currentAxis = glm::mix(currentAxis, desiredAxis, lerp);
@@ -177,7 +177,7 @@ namespace LucentCore
             SetLookAt(glm::vec3(0.0f));
 
             SetRotationSpeed(0.005f);
-            SetMoveSpeed(10.0f);
+            SetMoveSpeed(3.15f);
             SetSpeedUpScales(5.f, 10.f);
 
             return true;
